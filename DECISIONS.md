@@ -63,3 +63,11 @@ Registro de decisiones tomadas durante la implementación cuando el plan era amb
 - **Marcar contratado** crea un gasto `hired` vinculado al proveedor (categoría = la del proveedor, se crea si no existe) y marca sus leads del evento como `won`. Un proveedor solo puede quedar contratado una vez por evento (409).
 - **Panel del proveedor**: todo se limita al proveedor del usuario; acceder a leads/convenios ajenos → 403. Perfiles creados por proveedores nuevos quedan `active = false` hasta aprobación del admin.
 - **Fees** de convenio solo se registran (no se cobran en la demo).
+
+## Fase 8
+- **Backoffice** en `/api/admin/*` (solo rol admin: 401 sin sesión, 403 otros roles). Toda mutación registra `audit_log` con actor, acción, entidad y payload (para límites y configuración, `before`/`after`).
+- **Límites editables** con `PUT /api/admin/plans/:id/limits` (upsert por clave): el cambio aplica en la siguiente request, sin caché ni deploy.
+- **Impersonar**: crea una sesión del usuario con `impersonator_id` (2 h) y guarda la sesión del admin en la cookie `admin_sid`; `POST /api/auth/stop-impersonation` la restaura. Toda escritura en impersonación → 403 `READ_ONLY`. No se puede impersonar a otro admin.
+- **Finanzas demo**: compras Pro pagadas, suscripciones activas, aportes (bruto/comisión/neto), fees por lead devengados según convenio y reembolso simulado de aportes vía `PaymentProvider.refund`.
+- **Configuración**: `gift_fee_bps` (entero, máx. 5000 = 50 %), `gift_min_contribution_clp`, textos legales y WhatsApp de soporte.
+- Un admin no puede deshabilitarse ni quitarse el rol a sí mismo.

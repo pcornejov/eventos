@@ -1,12 +1,15 @@
 import { useState, type ReactNode } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../lib/auth';
+import { api } from '../../lib/api';
 
 export interface NavItem { to: string; label: string; icon?: string; end?: boolean }
 
 export function Shell({ nav, title, children, header }: { nav: NavItem[]; title: string; children: ReactNode; header?: ReactNode }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const links = (
     <nav className="flex flex-col gap-0.5 p-3" aria-label="Navegación principal">
@@ -29,7 +32,10 @@ export function Shell({ nav, title, children, header }: { nav: NavItem[]; title:
   return (
     <div className="min-h-screen">
       {user?.impersonatorId && (
-        <div className="bg-amber-500 px-4 py-1.5 text-center text-xs font-medium text-white">Estás viendo como {user.email} (solo lectura)</div>
+        <div className="flex items-center justify-center gap-3 bg-amber-500 px-4 py-1.5 text-center text-xs font-medium text-white">
+          Estás viendo como {user.email} (solo lectura)
+          <button className="rounded bg-white/20 px-2 py-0.5 hover:bg-white/30" onClick={async () => { await api.post('/api/auth/stop-impersonation'); qc.removeQueries(); await qc.invalidateQueries({ queryKey: ['me'] }); navigate('/admin/usuarios'); }}>Volver al admin</button>
+        </div>
       )}
       <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between border-b border-stone-200 bg-white/90 px-4 backdrop-blur">
         <div className="flex items-center gap-3">

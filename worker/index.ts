@@ -13,6 +13,7 @@ import { registryRoutes } from './routes/gifts';
 import { subscriptionRoutes } from './routes/billing';
 import { directoryRoutes } from './routes/directory';
 import { providerPanelRoutes } from './routes/providerPanel';
+import { adminRoutes, stopImpersonation } from './routes/admin';
 import { handleScheduled } from './cron';
 
 const app = new Hono<AppEnv>();
@@ -22,6 +23,7 @@ app.use('*', session);
 app.use('/api/*', readOnlyImpersonation);
 
 app.get('/api/health', (c) => c.json({ ok: true, env: c.env.APP_ENV, time: new Date().toISOString() }));
+app.post('/api/auth/stop-impersonation', stopImpersonation);
 app.route('/api/auth', authRoutes);
 app.route('/api/public', publicRoutes);
 app.route('/api/media', mediaRoutes);
@@ -36,6 +38,7 @@ app.use('/api/provider/*', requireRole('provider'));
 app.use('/api/app/*', requireRole('organizer', 'admin'));
 
 app.get('/api/admin/ping', (c) => c.json({ ok: true, area: 'admin' }));
+app.route('/api/admin', adminRoutes);
 app.get('/api/provider/ping', (c) => c.json({ ok: true, area: 'provider' }));
 app.route('/api/provider', providerPanelRoutes);
 app.route('/api/app/events', eventRoutes);

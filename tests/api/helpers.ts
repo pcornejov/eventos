@@ -17,10 +17,10 @@ export class Client {
         redirect: 'manual',
       }),
     );
-    const set = res.headers.get('set-cookie');
-    if (set) {
-      const m = /sid=([^;]*)/.exec(set);
-      if (m) this.cookie = m[1] ? `sid=${m[1]}` : '';
+    const sidCookie = res.headers.getSetCookie().find((h) => h.startsWith('sid='));
+    if (sidCookie) {
+      const v = /^sid=([^;]*)/.exec(sidCookie)?.[1] ?? '';
+      this.cookie = v ? `sid=${v}` : '';
     }
     return res;
   }

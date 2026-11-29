@@ -39,7 +39,7 @@ export class MockPaymentProvider implements PaymentProvider {
     if (expected !== data.signature) throw new HttpError(401, 'BAD_SIGNATURE', 'Firma inválida');
     return { providerRef: data.providerRef, status: data.status as 'paid' | 'failed' };
   }
-  async refund() {
+  async refund(_providerRef: string, _amountClp: number) {
     return { ok: true };
   }
 }
