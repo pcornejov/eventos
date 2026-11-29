@@ -157,3 +157,15 @@ export const paymentOutSchema = z.object({
   paidAt: isoDate.nullable().optional(),
   method: z.string().max(60).nullable().optional(),
 });
+
+// ---------- Mesas ----------
+export const tableSchema = z.object({
+  name: z.string().trim().min(1).max(60),
+  shape: z.enum(['round', 'rect']).default('round'),
+  capacity: z.number().int().min(1).max(40),
+  x: z.number().int().min(0).max(4000).default(40),
+  y: z.number().int().min(0).max(4000).default(40),
+  rotation: z.number().int().min(-360).max(360).default(0),
+});
+export const assignSchema = z.object({ guestId: z.string(), tableId: z.string().nullable() });
+export const seatingRuleSchema = z.object({ guestAId: z.string(), guestBId: z.string(), rule: z.enum(['together', 'apart']) }).refine((r) => r.guestAId !== r.guestBId, 'Elige dos invitados distintos');

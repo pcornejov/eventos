@@ -41,3 +41,10 @@ Registro de decisiones tomadas durante la implementación cuando el plan era amb
 - **Abonos** (`payments_out`) requieren `feature_budget_full` (Pro); Free tiene presupuesto simple (categorías + gastos). La suma de abonos no puede superar el total del gasto (409). Un gasto contratado pasa a `paid` automáticamente cuando sus abonos pagados cubren el total.
 - **Alertas**: abonos impagos que vencen en ≤ 15 días, incluidos los vencidos (marcados).
 - **Checklist**: plantillas por tipo en `shared/checklist.ts` con días relativos a la fecha del evento; "Restaurar plantilla" recalcula desde la fecha actual del evento.
+
+## Fase 5
+- **Mesas**: todo `/tables/*` exige `feature_tables` (402 en Free). Solo se sientan invitados confirmados (`NOT_CONFIRMED` 409).
+- **Un invitado, una mesa**: `guests.table_id` es una sola columna; asignar a otra mesa lo mueve. La asignación usa un `UPDATE … WHERE (SELECT COUNT(*)…) < capacity` atómico para no exceder la capacidad ante concurrencia (409 `TABLE_FULL`).
+- **Reglas juntos/separados**: solo advertencias (`shared/seating.ts`), visibles en el plano y en la lista.
+- **Asignación accesible**: además del drag & drop (`@dnd-kit/core`), cada invitado tiene un selector de mesa (teclado/móvil); ese componente tiene test de UI.
+- **Exportes**: PNG con `html-to-image` y PDF con `jspdf` (plano + lista por mesa), ambos cargados con `import()` dinámico solo al exportar.
