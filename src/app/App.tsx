@@ -1,0 +1,30 @@
+import { lazy, Suspense } from 'react';
+import { Route, Routes } from 'react-router-dom';
+import { PageLoader } from '../components/ui';
+import { RequireRole } from './guards';
+import { UpgradeModalHost } from '../features/organizer/UpgradeModal';
+
+const Landing = lazy(() => import('../features/public/Landing'));
+const Login = lazy(() => import('./pages/Login'));
+const Register = lazy(() => import('./pages/Register'));
+const OrganizerArea = lazy(() => import('../features/organizer/OrganizerArea'));
+const ProviderArea = lazy(() => import('../features/provider/ProviderArea'));
+const AdminArea = lazy(() => import('../features/admin/AdminArea'));
+const NotFound = lazy(() => import('./pages/NotFound'));
+
+export function App() {
+  return (
+    <Suspense fallback={<PageLoader />}>
+      <UpgradeModalHost />
+      <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/registro" element={<Register />} />
+        <Route path="/app/*" element={<RequireRole roles={['organizer', 'admin']}><OrganizerArea /></RequireRole>} />
+        <Route path="/proveedor/*" element={<RequireRole roles={['provider']}><ProviderArea /></RequireRole>} />
+        <Route path="/admin/*" element={<RequireRole roles={['admin']}><AdminArea /></RequireRole>} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </Suspense>
+  );
+}

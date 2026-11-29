@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-50: #fff1f2;
+  --color-brand-100: #ffe4e6;
+  --color-brand-200: #fecdd3;
+  --color-brand-500: #e11d48;
+  --color-brand-600: #be123c;
+  --color-brand-700: #9f1239;
+  --color-brand-800: #881337;
+  --font-display: "Georgia", "Times New Roman", serif;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+body { @apply bg-stone-50 text-stone-900 antialiased; }
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600;
+}
+
+@layer components {
+  .btn-primary { @apply btn bg-brand-700 text-white hover:bg-brand-800; }
+  .btn-secondary { @apply btn border border-stone-300 bg-white text-stone-800 hover:bg-stone-100; }
+  .btn-ghost { @apply btn text-stone-700 hover:bg-stone-100; }
+  .btn-danger { @apply btn bg-red-600 text-white hover:bg-red-700; }
+  .btn-sm { @apply px-2.5 py-1 text-xs; }
+  .input { @apply block w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm shadow-sm placeholder:text-stone-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-200 focus:outline-none; }
+  .label { @apply mb-1 block text-sm font-medium text-stone-700; }
+  .card { @apply rounded-xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5; }
+  .badge { @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium; }
+  .table-base { @apply w-full text-left text-sm; }
+  .table-base th { @apply border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-500; }
+  .table-base td { @apply border-b border-stone-100 px-3 py-2 align-top; }
+  .skeleton { @apply animate-pulse rounded bg-stone-200; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+}
