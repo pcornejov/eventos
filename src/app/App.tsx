@@ -14,6 +14,8 @@ const NotFound = lazy(() => import('./pages/NotFound'));
 const InvitationPage = lazy(() => import('../features/public/InvitationPage'));
 const Registry = lazy(() => import('../features/public/Registry'));
 const Checkout = lazy(() => import('../features/public/Checkout'));
+const Directory = lazy(() => import('../features/public/Directory'));
+const ProviderProfile = lazy(() => import('../features/public/ProviderProfile'));
 
 export function App() {
   return (
@@ -26,6 +28,8 @@ export function App() {
         <Route path="/i/:slug" element={<InvitationPage />} />
         <Route path="/r/:slug" element={<Registry />} />
         <Route path="/checkout/:ref" element={<Checkout />} />
+        <Route path="/proveedores" element={<Directory />} />
+        <Route path="/proveedores/:slug" element={<ProviderProfile />} />
         <Route path="/app/*" element={<RequireRole roles={['organizer', 'admin']}><OrganizerArea /></RequireRole>} />
         <Route path="/proveedor/*" element={<RequireRole roles={['provider']}><ProviderArea /></RequireRole>} />
         <Route path="/admin/*" element={<RequireRole roles={['admin']}><AdminArea /></RequireRole>} />

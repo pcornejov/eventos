@@ -185,3 +185,32 @@ export const contributeSchema = z.object({
   message: z.string().trim().max(500).optional().nullable(),
   amountClp: clp.refine((n) => n > 0, 'Ingresa un monto'),
 });
+
+// ---------- Proveedores ----------
+export const PROVIDER_CATEGORIES = ['Banquetería', 'Fotografía', 'Música', 'Locaciones', 'Decoración', 'Vestuario y belleza', 'Otros'] as const;
+export const REGIONS = ['Arica y Parinacota', 'Tarapacá', 'Antofagasta', 'Atacama', 'Coquimbo', 'Valparaíso', 'Metropolitana', "O'Higgins", 'Maule', 'Ñuble', 'Biobío', 'Araucanía', 'Los Ríos', 'Los Lagos', 'Aysén', 'Magallanes'] as const;
+export const leadStatusSchema = z.enum(['new', 'contacted', 'won', 'lost']);
+export const LEAD_STATUS_LABELS: Record<z.infer<typeof leadStatusSchema>, string> = { new: 'Nuevo', contacted: 'Contactado', won: 'Ganado', lost: 'Perdido' };
+export const leadCreateSchema = z.object({ message: z.string().trim().min(5, 'Cuéntale al proveedor qué necesitas').max(2000), agreementId: z.string().nullable().optional() });
+export const hireSchema = z.object({ totalClp: clp, description: z.string().trim().max(200).optional(), categoryId: z.string().nullable().optional() });
+export const providerProfileSchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  category: z.string().trim().min(2).max(60),
+  region: z.string().trim().min(2).max(60),
+  commune: z.string().trim().max(80).nullable().optional(),
+  description: z.string().trim().max(3000).nullable().optional(),
+  priceFromClp: clp.nullable().optional(),
+});
+export const agreementSchema = z.object({
+  providerId: z.string(),
+  title: z.string().trim().min(3).max(160),
+  discountType: z.enum(['percent', 'fixed']),
+  discountValue: z.number().int().positive(),
+  conditions: z.string().max(1000).nullable().optional(),
+  code: z.string().max(40).nullable().optional(),
+  validFrom: isoDate,
+  validTo: isoDate,
+  feeType: z.enum(['percent', 'fixed', 'per_lead']),
+  feeValue: z.number().int().nonnegative(),
+  active: z.boolean().default(true),
+}).refine((a) => a.discountType !== 'percent' || a.discountValue <= 100, 'El descuento no puede superar 100%').refine((a) => a.validFrom <= a.validTo, 'La vigencia termina antes de empezar');

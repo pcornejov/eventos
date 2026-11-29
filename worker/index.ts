@@ -11,6 +11,8 @@ import { invitationPage } from './routes/og';
 import { paymentRoutes } from './routes/payments';
 import { registryRoutes } from './routes/gifts';
 import { subscriptionRoutes } from './routes/billing';
+import { directoryRoutes } from './routes/directory';
+import { providerPanelRoutes } from './routes/providerPanel';
 import { handleScheduled } from './cron';
 
 const app = new Hono<AppEnv>();
@@ -25,6 +27,7 @@ app.route('/api/public', publicRoutes);
 app.route('/api/media', mediaRoutes);
 app.route('/api/payments', paymentRoutes);
 app.route('/api/public/registry', registryRoutes);
+app.route('/api/public/providers', directoryRoutes);
 app.get('/i/:slug', invitationPage);
 
 // Áreas protegidas por rol (las rutas concretas se montan en sus módulos).
@@ -34,6 +37,7 @@ app.use('/api/app/*', requireRole('organizer', 'admin'));
 
 app.get('/api/admin/ping', (c) => c.json({ ok: true, area: 'admin' }));
 app.get('/api/provider/ping', (c) => c.json({ ok: true, area: 'provider' }));
+app.route('/api/provider', providerPanelRoutes);
 app.route('/api/app/events', eventRoutes);
 app.route('/api/app/templates', templateRoutes);
 app.route('/api/app/subscription', subscriptionRoutes);

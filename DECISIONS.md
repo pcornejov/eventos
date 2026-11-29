@@ -56,3 +56,10 @@ Registro de decisiones tomadas durante la implementación cuando el plan era amb
 - **Compra Pro**: al aprobarse, `events.plan_id` pasa a Pro al instante (sin cache). Solo el owner puede comprar; un evento que ya no es Free responde 409.
 - **Planner**: suscripción mensual simulada de 30 días con el mismo mock.
 - **Modal de upgrade** único, escucha cualquier 402 del cliente API y se apila sobre otros modales.
+
+## Fase 7
+- **Convenio visible** = `active` + aceptado por el proveedor + `valid_from ≤ ahora ≤ valid_to` (`worker/services/providers.ts`). Los vencidos o no aceptados no se muestran en directorio, perfil ni pueden asociarse a un lead.
+- **Lead**: si no se indica convenio, se asocia automáticamente al convenio vigente del proveedor.
+- **Marcar contratado** crea un gasto `hired` vinculado al proveedor (categoría = la del proveedor, se crea si no existe) y marca sus leads del evento como `won`. Un proveedor solo puede quedar contratado una vez por evento (409).
+- **Panel del proveedor**: todo se limita al proveedor del usuario; acceder a leads/convenios ajenos → 403. Perfiles creados por proveedores nuevos quedan `active = false` hasta aprobación del admin.
+- **Fees** de convenio solo se registran (no se cobran en la demo).
