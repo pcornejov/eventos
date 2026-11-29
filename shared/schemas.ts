@@ -37,3 +37,94 @@ export interface ApiErrorBody {
   current?: number;
   issues?: unknown;
 }
+
+// ---------- Eventos ----------
+export const eventTypeSchema = z.enum(['wedding', 'birthday', 'baptism', 'corporate', 'other']);
+export type EventType = z.infer<typeof eventTypeSchema>;
+export const EVENT_TYPE_LABELS: Record<EventType, string> = {
+  wedding: 'Matrimonio',
+  birthday: 'Cumpleaños',
+  baptism: 'Bautizo',
+  corporate: 'Corporativo',
+  other: 'Otro',
+};
+
+export const eventCreateSchema = z.object({
+  type: eventTypeSchema,
+  title: z.string().trim().min(3, 'El título es muy corto').max(120),
+  date: isoDate,
+  venueName: z.string().trim().max(160).optional().nullable(),
+  venueAddress: z.string().trim().max(240).optional().nullable(),
+  lat: z.number().min(-90).max(90).optional().nullable(),
+  lng: z.number().min(-180).max(180).optional().nullable(),
+  templateId: z.string().optional().nullable(),
+});
+export const eventUpdateSchema = eventCreateSchema.partial().extend({
+  status: z.enum(['active', 'archived']).optional(),
+});
+
+export const invitationContentSchema = z.object({
+  headline: z.string().max(160).optional(),
+  hosts: z.string().max(160).optional(),
+  message: z.string().max(2000).optional(),
+  coverUrl: z.string().max(500).optional(),
+  primaryColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+  accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+  musicUrl: z.string().url().max(500).optional().or(z.literal('')),
+  dressCode: z.string().max(200).optional(),
+  showMap: z.boolean().optional(),
+  itinerary: z.array(z.object({ time: z.string().max(10), title: z.string().max(120) })).max(20).optional(),
+  brandName: z.string().max(80).optional(),
+});
+export type InvitationContent = z.infer<typeof invitationContentSchema>;
+
+// ---------- Invitados ----------
+export const sideSchema = z.enum(['bride', 'groom', 'both', 'other']);
+export const SIDE_LABELS: Record<z.infer<typeof sideSchema>, string> = { bride: 'Novia', groom: 'Novio', both: 'Ambos', other: 'Otro' };
+export const rsvpStatusSchema = z.enum(['pending', 'yes', 'no', 'maybe']);
+export type RsvpStatus = z.infer<typeof rsvpStatusSchema>;
+export const RSVP_LABELS: Record<RsvpStatus, string> = { pending: 'Pendiente', yes: 'Confirmado', no: 'No asiste', maybe: 'Tal vez' };
+
+export const groupCreateSchema = z.object({
+  name: z.string().trim().min(1, 'Nombre requerido').max(120),
+  side: sideSchema.default('both'),
+  maxSeats: z.number().int().min(1).max(50).default(1),
+  notes: z.string().max(500).optional().nullable(),
+});
+export const groupUpdateSchema = groupCreateSchema.partial();
+
+export const guestCreateSchema = z.object({
+  fullName: z.string().trim().min(1, 'Nombre requerido').max(120),
+  groupId: z.string().optional().nullable(),
+  email: z.string().trim().email().optional().nullable().or(z.literal('')),
+  phone: z.string().trim().max(30).optional().nullable(),
+  isChild: z.boolean().default(false),
+  diet: z.string().trim().max(120).optional().nullable(),
+  tags: z.array(z.string().trim().max(30)).max(10).default([]),
+  rsvpStatus: rsvpStatusSchema.optional(),
+});
+export const guestUpdateSchema = guestCreateSchema.partial();
+export const guestBulkSchema = z.object({
+  ids: z.array(z.string()).min(1).max(1000),
+  patch: z.object({
+    groupId: z.string().nullable().optional(),
+    rsvpStatus: rsvpStatusSchema.optional(),
+    diet: z.string().max(120).nullable().optional(),
+    addTag: z.string().max(30).optional(),
+    isChild: z.boolean().optional(),
+  }).optional(),
+  delete: z.boolean().optional(),
+});
+
+export const rsvpQuestionSchema = z.object({
+  label: z.string().trim().min(1).max(200),
+  type: z.enum(['text', 'select', 'bool']),
+  options: z.array(z.string().max(80)).max(20).default([]),
+});
+
+export const publicRsvpSchema = z.object({
+  attendees: z.array(z.object({ guestId: z.string(), status: z.enum(['yes', 'no', 'maybe']) })).max(50),
+  companions: z.array(z.object({ fullName: z.string().trim().min(1).max(120), isChild: z.boolean().default(false), diet: z.string().max(120).optional() })).max(20).default([]),
+  answers: z.array(z.object({ questionId: z.string(), answer: z.string().max(1000) })).max(50).default([]),
+});
+export type PublicRsvpInput = z.infer<typeof publicRsvpSchema>;

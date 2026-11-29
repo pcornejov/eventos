@@ -14,3 +14,14 @@ Registro de decisiones tomadas durante la implementación cuando el plan era amb
 - **Registro público** solo permite rol `organizer` o `provider`; los admin se crean por seed o desde el admin.
 - **Sesión**: cookie `sid` HttpOnly, SameSite=Lax, 14 días. PBKDF2-SHA256 100k iteraciones (máximo que permite Workers).
 - **Impersonación**: una sesión con `impersonator_id` responde 403 `READ_ONLY` a cualquier escritura en `/api/*`.
+- **Drizzle + subconsultas correlacionadas**: Drizzle omite el prefijo de tabla en consultas de una sola tabla, así que las subconsultas `sql` usan nombres SQL explícitos con alias (`guests gx`).
+
+## Fase 2
+- **Límites**: valor `-1` = ilimitado; features `1`/`0`. Claves en `shared/plans.ts` (solo nombres, nunca valores).
+- **Resolución de plan** (`getEntitlements`): plan no-Free asignado al evento (compra Pro / cambio manual del admin) → suscripción Planner vigente del owner → Free.
+- **Conteo de personas**: invitados registrados + cupos reservados aún sin nombre en cada grupo (`Σ max(cupos, miembros)` + invitados sin grupo). Agregar un invitado a un grupo con cupos libres no consume cupo nuevo.
+- **Cupo de eventos**: sin suscripción, `max_events` de Free cuenta solo los eventos activos en Free (los Pro se compran por evento). Con Planner cuenta todos los eventos activos del owner.
+- **402** siempre con `{code:"PLAN_LIMIT", key, limit, current, message}`; las features bloqueadas usan `limit: 0`.
+- **Seed**: IDs deterministas + `ON CONFLICT DO NOTHING`; los usuarios demo hacen upsert del hash para que coincida con `seed/.demo-credentials` (las contraseñas se reutilizan si el archivo existe; `DEMO_PASSWORD` permite fijarlas). Los tests de API corren el mismo seed en cada archivo.
+- **Comisión de regalos** en *basis points* (`gift_fee_bps = 350` → 3,5 %) para evitar floats.
+- Plan **Pro** tiene `max_events = 1` (aplica por evento); **Planner** `max_events = 15`.

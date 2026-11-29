@@ -46,3 +46,19 @@ export async function registered(role: 'organizer' | 'provider' = 'organizer') {
   if (r.status !== 201) throw new Error('register failed ' + JSON.stringify(r.body));
   return Object.assign(c, { email, userId: r.body.user.id as string });
 }
+
+import { TEST_PASSWORD } from './seed-runner';
+import { DEMO_EMAILS } from '../../seed/data';
+
+export async function loginAs(who: keyof typeof DEMO_EMAILS) {
+  const c = new Client();
+  const r = await c.json('POST', '/api/auth/login', { email: DEMO_EMAILS[who], password: TEST_PASSWORD });
+  if (r.status !== 200) throw new Error('login failed ' + JSON.stringify(r.body));
+  return c;
+}
+
+export async function newEvent(c: Client, overrides: Record<string, unknown> = {}) {
+  const r = await c.json('POST', '/api/app/events', { type: 'wedding', title: 'Evento de prueba', date: '2027-03-20T20:00:00.000Z', ...overrides });
+  if (r.status !== 201) throw new Error('event failed ' + JSON.stringify(r.body));
+  return r.body.event as { id: string; slug: string };
+}

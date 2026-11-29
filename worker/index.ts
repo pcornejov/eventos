@@ -3,6 +3,7 @@ import type { AppEnv } from './types';
 import { onError } from './lib/http';
 import { readOnlyImpersonation, requireRole, session } from './middleware/session';
 import { authRoutes } from './routes/auth';
+import { eventRoutes } from './routes/events';
 import { handleScheduled } from './cron';
 
 const app = new Hono<AppEnv>();
@@ -21,6 +22,7 @@ app.use('/api/app/*', requireRole('organizer', 'admin'));
 
 app.get('/api/admin/ping', (c) => c.json({ ok: true, area: 'admin' }));
 app.get('/api/provider/ping', (c) => c.json({ ok: true, area: 'provider' }));
+app.route('/api/app/events', eventRoutes);
 app.get('/api/app/ping', (c) => c.json({ ok: true, area: 'app' }));
 
 app.all('/api/*', (c) => c.json({ error: 'NOT_FOUND', code: 'NOT_FOUND', message: 'Ruta no encontrada' }, 404));
