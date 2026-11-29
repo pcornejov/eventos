@@ -259,6 +259,20 @@ export const leads = sqliteTable('leads', {
   createdAt: createdAt(),
 });
 
+/** Intento de pago (checkout) del PaymentProvider; `ref` es el identificador ante el proveedor. */
+export const paymentIntents = sqliteTable('payment_intents', {
+  ref: text('ref').primaryKey(),
+  kind: text('kind', { enum: ['gift', 'pro', 'planner'] }).notNull(),
+  targetId: text('target_id').notNull(),
+  userId: text('user_id'),
+  amountClp: integer('amount_clp').notNull(),
+  description: text('description').notNull(),
+  returnUrl: text('return_url').notNull(),
+  status: text('status', { enum: ['pending', 'paid', 'failed', 'refunded'] }).notNull().default('pending'),
+  createdAt: createdAt(),
+  completedAt: text('completed_at'),
+});
+
 export const auditLog = sqliteTable('audit_log', {
   id: id(),
   actorId: text('actor_id'),

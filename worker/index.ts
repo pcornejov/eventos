@@ -8,6 +8,9 @@ import { publicRoutes } from './routes/public';
 import { mediaRoutes } from './routes/media';
 import { templateRoutes } from './routes/templates';
 import { invitationPage } from './routes/og';
+import { paymentRoutes } from './routes/payments';
+import { registryRoutes } from './routes/gifts';
+import { subscriptionRoutes } from './routes/billing';
 import { handleScheduled } from './cron';
 
 const app = new Hono<AppEnv>();
@@ -20,6 +23,8 @@ app.get('/api/health', (c) => c.json({ ok: true, env: c.env.APP_ENV, time: new D
 app.route('/api/auth', authRoutes);
 app.route('/api/public', publicRoutes);
 app.route('/api/media', mediaRoutes);
+app.route('/api/payments', paymentRoutes);
+app.route('/api/public/registry', registryRoutes);
 app.get('/i/:slug', invitationPage);
 
 // Áreas protegidas por rol (las rutas concretas se montan en sus módulos).
@@ -31,6 +36,7 @@ app.get('/api/admin/ping', (c) => c.json({ ok: true, area: 'admin' }));
 app.get('/api/provider/ping', (c) => c.json({ ok: true, area: 'provider' }));
 app.route('/api/app/events', eventRoutes);
 app.route('/api/app/templates', templateRoutes);
+app.route('/api/app/subscription', subscriptionRoutes);
 app.get('/api/app/ping', (c) => c.json({ ok: true, area: 'app' }));
 
 app.all('/api/*', (c) => c.json({ error: 'NOT_FOUND', code: 'NOT_FOUND', message: 'Ruta no encontrada' }, 404));

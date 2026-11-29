@@ -33,6 +33,7 @@ export interface ApiErrorBody {
   error: string;
   code?: string;
   message?: string;
+  key?: string;
   limit?: number;
   current?: number;
   issues?: unknown;
@@ -169,3 +170,18 @@ export const tableSchema = z.object({
 });
 export const assignSchema = z.object({ guestId: z.string(), tableId: z.string().nullable() });
 export const seatingRuleSchema = z.object({ guestAId: z.string(), guestBId: z.string(), rule: z.enum(['together', 'apart']) }).refine((r) => r.guestAId !== r.guestBId, 'Elige dos invitados distintos');
+
+// ---------- Regalos ----------
+export const giftItemSchema = z.object({
+  title: z.string().trim().min(1, 'Título requerido').max(120),
+  description: z.string().trim().max(500).nullable().optional(),
+  type: z.enum(['item', 'fund']),
+  targetClp: clp.refine((n) => n > 0, 'La meta debe ser mayor a 0'),
+  minContributionClp: clp.nullable().optional(),
+});
+export const contributeSchema = z.object({
+  giftItemId: z.string(),
+  contributorName: z.string().trim().min(2, 'Ingresa tu nombre').max(80),
+  message: z.string().trim().max(500).optional().nullable(),
+  amountClp: clp.refine((n) => n > 0, 'Ingresa un monto'),
+});

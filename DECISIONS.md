@@ -48,3 +48,11 @@ Registro de decisiones tomadas durante la implementación cuando el plan era amb
 - **Reglas juntos/separados**: solo advertencias (`shared/seating.ts`), visibles en el plano y en la lista.
 - **Asignación accesible**: además del drag & drop (`@dnd-kit/core`), cada invitado tiene un selector de mesa (teclado/móvil); ese componente tiene test de UI.
 - **Exportes**: PNG con `html-to-image` y PDF con `jspdf` (plano + lista por mesa), ambos cargados con `import()` dinámico solo al exportar.
+
+## Fase 6
+- **`PaymentProvider`** (`worker/services/payments.ts`): `createCheckout`, `verifyWebhook`, `refund`. Implementación `MockPaymentProvider`: checkout = página propia `/checkout/:ref` (aprobar/rechazar) y webhook firmado con HMAC-SHA256 (`MOCK_PAYMENT_SECRET`, por defecto `dev-mock-secret`; en producción se define con `wrangler secret put`).
+- **Tabla `payment_intents`** (migración 0001): un intento por checkout (`gift`, `pro`, `planner`). El webhook marca el intent con un `UPDATE … WHERE status='pending'` condicional: solo la primera notificación aplica efectos → idempotente (mismo `payment_ref` dos veces = un aporte / una compra).
+- **Aportes**: se crean `pending` al iniciar el checkout con `fee_clp`/`net_clp` calculados con la comisión vigente (`gift_fee_bps`), y pasan a `paid`/`failed` con el webhook. Aporte mínimo = máx(global, mínimo del regalo). Un ítem no acepta más que su saldo; un fondo puede superar la meta.
+- **Compra Pro**: al aprobarse, `events.plan_id` pasa a Pro al instante (sin cache). Solo el owner puede comprar; un evento que ya no es Free responde 409.
+- **Planner**: suscripción mensual simulada de 30 días con el mismo mock.
+- **Modal de upgrade** único, escucha cualquier 402 del cliente API y se apila sobre otros modales.
