@@ -135,3 +135,25 @@ export const checklistItemSchema = z.object({
   category: z.string().trim().max(60).optional().nullable(),
   dueDate: isoDate.optional().nullable(),
 });
+
+// ---------- Presupuesto ----------
+export const budgetCategorySchema = z.object({
+  name: z.string().trim().min(1, 'Nombre requerido').max(80),
+  estimatedClp: clp.default(0),
+  sort: z.number().int().optional(),
+});
+export const expenseStatusSchema = z.enum(['quote', 'hired', 'paid']);
+export const EXPENSE_STATUS_LABELS: Record<z.infer<typeof expenseStatusSchema>, string> = { quote: 'Cotización', hired: 'Contratado', paid: 'Pagado' };
+export const expenseSchema = z.object({
+  description: z.string().trim().min(1, 'Describe el gasto').max(200),
+  categoryId: z.string().nullable().optional(),
+  providerId: z.string().nullable().optional(),
+  totalClp: clp,
+  status: expenseStatusSchema.default('hired'),
+});
+export const paymentOutSchema = z.object({
+  amountClp: clp.refine((n) => n > 0, 'El monto debe ser mayor a 0'),
+  dueDate: isoDate,
+  paidAt: isoDate.nullable().optional(),
+  method: z.string().max(60).nullable().optional(),
+});

@@ -34,3 +34,10 @@ Registro de decisiones tomadas durante la implementación cuando el plan era amb
 - **"Tiempo real"** en confirmaciones = polling cada 15 s (sin WebSockets/Durable Objects en la demo).
 - **Recordatorios** (Pro, `feature_reminders`): lista de links solo de grupos con pendientes + marca `reminded_at`. El link por grupo y el botón WhatsApp están en todos los planes.
 - **E2E**: `scripts/e2e-server.sh` compila, crea una D1 local aislada (`.wrangler/e2e`) con seed y levanta `wrangler dev` sobre el build; Playwright usa el Chromium preinstalado.
+
+## Fase 4
+- **Real** = suma de gastos en estado `hired` o `paid`; las cotizaciones (`quote`) se muestran aparte y no cuentan como real.
+- **Porcentajes** con aritmética entera y redondeo half-up (`shared/budget.ts#pct`).
+- **Abonos** (`payments_out`) requieren `feature_budget_full` (Pro); Free tiene presupuesto simple (categorías + gastos). La suma de abonos no puede superar el total del gasto (409). Un gasto contratado pasa a `paid` automáticamente cuando sus abonos pagados cubren el total.
+- **Alertas**: abonos impagos que vencen en ≤ 15 días, incluidos los vencidos (marcados).
+- **Checklist**: plantillas por tipo en `shared/checklist.ts` con días relativos a la fecha del evento; "Restaurar plantilla" recalcula desde la fecha actual del evento.
