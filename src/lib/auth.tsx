@@ -27,25 +27,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     staleTime: 60_000,
   });
+  // Al cambiar de usuario se descarta todo el caché excepto la sesión (que se reemplaza).
+  const resetCache = (user: SessionUser | null) => {
+    qc.removeQueries({ predicate: (q) => q.queryKey[0] !== 'me' });
+    qc.setQueryData(['me'], user);
+  };
   const value: AuthCtx = {
     user: me.data ?? null,
     loading: me.isLoading,
     async login(i) {
       const { user } = await api.post<{ user: SessionUser }>('/api/auth/login', i);
-      qc.clear();
-      qc.setQueryData(['me'], user);
+      resetCache(user);
       return user;
     },
     async register(i) {
       const { user } = await api.post<{ user: SessionUser }>('/api/auth/register', i);
-      qc.clear();
-      qc.setQueryData(['me'], user);
+      resetCache(user);
       return user;
     },
     async logout() {
       await api.post('/api/auth/logout');
-      qc.clear();
-      qc.setQueryData(['me'], null);
+      resetCache(null);
     },
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

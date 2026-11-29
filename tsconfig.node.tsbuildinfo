@@ -1,1 +1,1 @@
-{"root":["./vite.config.ts","./vitest.config.ts","./drizzle.config.ts"],"version":"6.0.3"}
+{"root":["./vite.config.ts","./vitest.config.ts","./drizzle.config.ts","./playwright.config.ts","./tests/e2e/helpers.ts","./tests/e2e/phase3-rsvp.spec.ts"],"version":"6.0.3"}

@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { and, count, eq, inArray, isNull, or, sql } from 'drizzle-orm';
 import type { AppEnv } from '../types';
+import { z } from 'zod';
 import { eventMembers, events, plans, templates } from '../db/schema';
 import { body, forbidden, notFound } from '../lib/http';
 import { slugify, token, uid } from '../lib/ids';
@@ -18,6 +19,10 @@ import { eventProviderRoutes } from './providers';
 import { checkinRoutes } from './checkin';
 import { summaryRoutes } from './summary';
 import { billingRoutes } from './billing';
+import { putImage } from './media';
+import { badRequest } from '../lib/http';
+import { guestGroups, guests } from '../db/schema';
+import { inviteMessage, inviteUrl, waLink } from '../../shared/whatsapp';
 
 export const eventRoutes = new Hono<AppEnv>();
 
@@ -147,6 +152,49 @@ eventRoutes.put('/:eventId/invitation', async (c) => {
   if (input.brandName) assertFeature(await getEntitlements(db, event.id), 'feature_branding');
   await db.update(events).set({ invitationJson: JSON.stringify(input) }).where(eq(events.id, event.id));
   return c.json({ invitation: input });
+});
+
+eventRoutes.post('/:eventId/cover', async (c) => {
+  const db = c.get('db');
+  const event = c.get('event');
+  const form = await c.req.formData().catch(() => null);
+  const file = form?.get('file');
+  if (!file || typeof file === 'string') throw badRequest('Adjunta una imagen');
+  const key = await putImage(c.env.MEDIA, `events/${event.id}`, file);
+  if (event.coverR2Key) await c.env.MEDIA.delete(event.coverR2Key).catch(() => undefined);
+  await db.update(events).set({ coverR2Key: key }).where(eq(events.id, event.id));
+  return c.json({ coverUrl: `/api/media/${key}` });
+});
+
+/** Links de invitación por grupo (WhatsApp). `?pending=1` = solo grupos con pendientes (recordatorio). */
+eventRoutes.get('/:eventId/links', async (c) => {
+  const db = c.get('db');
+  const event = c.get('event');
+  const pendingOnly = c.req.query('pending') === '1';
+  if (pendingOnly) assertFeature(await getEntitlements(db, event.id), 'feature_reminders');
+  const origin = new URL(c.req.url).origin;
+  const groups = await db.select().from(guestGroups).where(eq(guestGroups.eventId, event.id)).orderBy(guestGroups.name).all();
+  const members = await db.select({ groupId: guests.groupId, phone: guests.phone, rsvpStatus: guests.rsvpStatus }).from(guests).where(eq(guests.eventId, event.id)).all();
+  const links = groups
+    .map((g) => {
+      const ms = members.filter((m) => m.groupId === g.id);
+      const pending = ms.filter((m) => m.rsvpStatus === 'pending').length;
+      const phone = ms.find((m) => m.phone)?.phone ?? null;
+      const url = inviteUrl(origin, event.slug, g.token);
+      const text = inviteMessage({ eventTitle: event.title, groupName: g.name, url, reminder: pendingOnly });
+      return { groupId: g.id, name: g.name, url, phone, pending, members: ms.length, remindedAt: g.remindedAt, whatsapp: waLink(phone, text) };
+    })
+    .filter((l) => !pendingOnly || l.pending > 0 || l.members === 0);
+  return c.json({ links });
+});
+
+eventRoutes.post('/:eventId/links/reminded', async (c) => {
+  const db = c.get('db');
+  const event = c.get('event');
+  assertFeature(await getEntitlements(db, event.id), 'feature_reminders');
+  const { groupIds } = await body(c, z.object({ groupIds: z.array(z.string()).min(1).max(1000) }));
+  await db.update(guestGroups).set({ remindedAt: new Date().toISOString() }).where(and(eq(guestGroups.eventId, event.id), inArray(guestGroups.id, groupIds)));
+  return c.json({ ok: true });
 });
 
 eventRoutes.delete('/:eventId', async (c) => {

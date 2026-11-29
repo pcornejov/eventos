@@ -25,3 +25,12 @@ Registro de decisiones tomadas durante la implementación cuando el plan era amb
 - **Seed**: IDs deterministas + `ON CONFLICT DO NOTHING`; los usuarios demo hacen upsert del hash para que coincida con `seed/.demo-credentials` (las contraseñas se reutilizan si el archivo existe; `DEMO_PASSWORD` permite fijarlas). Los tests de API corren el mismo seed en cada archivo.
 - **Comisión de regalos** en *basis points* (`gift_fee_bps = 350` → 3,5 %) para evitar floats.
 - Plan **Pro** tiene `max_events = 1` (aplica por evento); **Planner** `max_events = 15`.
+- **D1: máx. 100 parámetros por sentencia**: inserciones múltiples se trocean (o se usan `db.batch` de sentencias individuales).
+
+## Fase 3
+- **RSVP**: el grupo no puede superar `max_seats` ni en confirmados ni en personas totales (miembros + acompañantes nuevos) → 409 `SEATS_EXCEEDED`. Los acompañantes se crean como invitados del grupo con etiqueta "Acompañante". Las respuestas a preguntas se guardan en el primer invitado del grupo.
+- **`/i/:slug`**: el Worker toma `index.html` desde ASSETS, reescribe `<title>`/OG con HTMLRewriter y embebe los datos de la invitación en `<script id="__INVITE__">` para hidratar sin un segundo request. Si ASSETS no está disponible (tests), usa un shell mínimo.
+- **Imágenes** en R2 (`MEDIA`), servidas por `/api/media/*` con caché inmutable; máx. 5 MB, JPG/PNG/WEBP/GIF.
+- **"Tiempo real"** en confirmaciones = polling cada 15 s (sin WebSockets/Durable Objects en la demo).
+- **Recordatorios** (Pro, `feature_reminders`): lista de links solo de grupos con pendientes + marca `reminded_at`. El link por grupo y el botón WhatsApp están en todos los planes.
+- **E2E**: `scripts/e2e-server.sh` compila, crea una D1 local aislada (`.wrangler/e2e`) con seed y levanta `wrangler dev` sobre el build; Playwright usa el Chromium preinstalado.

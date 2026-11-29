@@ -128,3 +128,10 @@ export const publicRsvpSchema = z.object({
   answers: z.array(z.object({ questionId: z.string(), answer: z.string().max(1000) })).max(50).default([]),
 });
 export type PublicRsvpInput = z.infer<typeof publicRsvpSchema>;
+
+// ---------- Checklist ----------
+export const checklistItemSchema = z.object({
+  title: z.string().trim().min(1, 'Escribe la tarea').max(200),
+  category: z.string().trim().max(60).optional().nullable(),
+  dueDate: isoDate.optional().nullable(),
+});
