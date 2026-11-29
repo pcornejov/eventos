@@ -31,7 +31,8 @@ if (process.env.DEMO_PASSWORD) {
 
 const stmts = await buildSeed({ passwords });
 writeFileSync(OUT, stmts.map((s) => s + ';').join('\n') + '\n');
-writeFileSync(
+// Con DEMO_PASSWORD (tests/e2e) no se toca el archivo de credenciales reales.
+if (!process.env.DEMO_PASSWORD) writeFileSync(
   CRED,
   ['# Credenciales demo (NO commitear). email contraseña', ...(Object.keys(DEMO_EMAILS) as Key[]).map((k) => `${DEMO_EMAILS[k]} ${passwords[k]}`)].join('\n') + '\n',
 );

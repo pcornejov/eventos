@@ -163,7 +163,7 @@ eventRoutes.post('/:eventId/cover', async (c) => {
   const file = form?.get('file');
   if (!file || typeof file === 'string') throw badRequest('Adjunta una imagen');
   const key = await putImage(c.env.MEDIA, `events/${event.id}`, file);
-  if (event.coverR2Key) await c.env.MEDIA.delete(event.coverR2Key).catch(() => undefined);
+  if (event.coverR2Key) await c.env.MEDIA?.delete(event.coverR2Key).catch(() => undefined);
   await db.update(events).set({ coverR2Key: key }).where(eq(events.id, event.id));
   return c.json({ coverUrl: `/api/media/${key}` });
 });

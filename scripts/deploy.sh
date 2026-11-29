@@ -18,10 +18,20 @@ node -e "const fs=require('fs');const p='wrangler.jsonc';fs.writeFileSync(p,fs.r
 echo "  database_id = $DB_ID"
 
 echo "▶ Verificando R2 ($BUCKET)…"
-$W r2 bucket list 2>/dev/null | grep -q "$BUCKET" || $W r2 bucket create "$BUCKET"
+NO_R2=0
+if $W r2 bucket list >/dev/null 2>&1; then
+  $W r2 bucket list | grep -q "$BUCKET" || $W r2 bucket create "$BUCKET"
+  CONFIG=./wrangler.jsonc
+else
+  # R2 no habilitado en la cuenta: se despliega sin binding MEDIA (sin subida de fotos).
+  echo "  ⚠ R2 no está habilitado en la cuenta: deploy sin subida de imágenes."
+  NO_R2=1
+  CONFIG=./wrangler.deploy-nor2.jsonc
+  node -e "const fs=require('fs');fs.writeFileSync('$CONFIG',fs.readFileSync('wrangler.jsonc','utf8').replace(/\\s*\"r2_buckets\":\\s*\\[[^\\]]*\\],?/,''))"
+fi
 
 echo "▶ Build"
-npm run build
+WRANGLER_CONFIG=$CONFIG npm run build
 
 echo "▶ Migraciones remotas"
 $W d1 migrations apply "$DB_NAME" --remote
@@ -36,7 +46,27 @@ if ! $W secret list 2>/dev/null | grep -q MOCK_PAYMENT_SECRET; then
 fi
 
 echo "▶ Deploy"
-OUT=$($W deploy --var APP_ENV:production 2>&1 | tee /dev/stderr)
-URL=$(echo "$OUT" | grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' | head -1)
-echo "▶ Smoke test en ${URL:-<sin URL>}"
-[ -n "$URL" ] && bash scripts/smoke.sh "$URL"
+# DEPLOY_MODE=assets (por defecto) usa Workers Static Assets. Si la subida de
+# assets falla (p. ej. un proxy que reescribe Authorization), o con
+# DEPLOY_MODE=standalone, se embeben los archivos de la SPA en el bundle.
+MODE=${DEPLOY_MODE:-assets}
+LOG=$(mktemp)
+if [ "$MODE" = "assets" ]; then
+  $W deploy --var APP_ENV:production 2>&1 | tee "$LOG" || true
+  if grep -q "Asset upload failed\|assets/upload" "$LOG"; then
+    echo "  ⚠ Falló la subida de assets: reintento en modo standalone."
+    MODE=standalone
+  fi
+fi
+if [ "$MODE" = "standalone" ]; then
+  node scripts/embed-assets.mjs
+  NO_R2=$NO_R2 node scripts/standalone-config.mjs
+  $W deploy -c wrangler.standalone.jsonc --var APP_ENV:production 2>&1 | tee "$LOG" || true
+fi
+if grep -q "limit of 5 cron triggers" "$LOG"; then
+  echo "  ⚠ La cuenta alcanzó el límite de cron triggers del plan Free: el cron diario no quedó activo."
+fi
+URL=$(grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' "$LOG" | head -1)
+[ -n "$URL" ] || { echo "✘ No se obtuvo la URL del deploy"; exit 1; }
+echo "▶ Smoke test en $URL"
+bash scripts/smoke.sh "$URL"

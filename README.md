@@ -4,6 +4,8 @@ Plataforma para organizar eventos (foco inicial: matrimonios) con panel **pro** 
 
 > Los pagos son **simulados** (`MockPaymentProvider`). No se cobra dinero real.
 
+**Demo en línea:** https://eventos-pro.pablo-cornejo-v.workers.dev (las contraseñas demo se entregan aparte; ver `seed/.demo-credentials` de quien hizo el deploy).
+
 ## Stack
 
 | Capa | Tecnología |
@@ -70,6 +72,8 @@ export CLOUDFLARE_API_TOKEN=...        # permisos: Workers, D1, R2
 export CLOUDFLARE_ACCOUNT_ID=...       # si el token ve varias cuentas
 npm run deploy
 ```
+
+Si la subida de Static Assets falla, el script despliega en modo *standalone* (SPA embebida en el Worker); también se puede forzar con `DEPLOY_MODE=standalone`. Si R2 no está habilitado en la cuenta, despliega sin subida de imágenes.
 
 El script escribe el `database_id` real en `wrangler.jsonc`, define el secret `MOCK_PAYMENT_SECRET` y termina con el smoke test sobre la URL `*.workers.dev`.
 

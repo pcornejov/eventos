@@ -71,7 +71,7 @@ providerPanelRoutes.delete('/me/gallery', async (c) => {
   const { key } = await body(c, z.object({ key: z.string() }));
   const g = (JSON.parse(p.galleryJson || '[]') as string[]).filter((k) => k !== key);
   await db.update(providers).set({ galleryJson: JSON.stringify(g) }).where(eq(providers.id, p.id));
-  await c.env.MEDIA.delete(key).catch(() => undefined);
+  await c.env.MEDIA?.delete(key).catch(() => undefined);
   return c.json({ ok: true });
 });
 

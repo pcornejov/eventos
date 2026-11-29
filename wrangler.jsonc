@@ -13,7 +13,7 @@
     {
       "binding": "DB",
       "database_name": "eventos-pro",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "cfa8be37-cdff-46fe-8f96-f54d0fd63cdd",
       "migrations_dir": "migrations"
     }
   ],

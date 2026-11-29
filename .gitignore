@@ -9,3 +9,5 @@ playwright-report
 coverage
 *.log
 *.tsbuildinfo
+wrangler.deploy-nor2.jsonc
+wrangler.standalone.jsonc
