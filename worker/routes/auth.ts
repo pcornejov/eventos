@@ -7,6 +7,7 @@ import { body, conflict, HttpError, unauthorized } from '../lib/http';
 import { createSession, destroySession, hashPassword, SESSION_COOKIE, verifyPassword } from '../services/auth';
 import { loginSchema, registerSchema } from '../../shared/schemas';
 import { uid } from '../lib/ids';
+import { claimInvites } from './members';
 
 export function setSessionCookie(c: Context<AppEnv>, id: string, expiresAt: string) {
   setCookie(c, SESSION_COOKIE, id, {
@@ -26,6 +27,7 @@ export const authRoutes = new Hono<AppEnv>()
     if (exists) throw conflict('EMAIL_TAKEN', 'Ya existe una cuenta con ese email');
     const id = uid();
     await db.insert(users).values({ id, email: input.email, name: input.name, role: input.role, passwordHash: await hashPassword(input.password) });
+    if (input.role === 'organizer') await claimInvites(db, id, input.email);
     const s = await createSession(db, id);
     setSessionCookie(c, s.id, s.expiresAt);
     return c.json({ user: { id, email: input.email, name: input.name, role: input.role } }, 201);
@@ -38,6 +40,7 @@ export const authRoutes = new Hono<AppEnv>()
       throw new HttpError(401, 'INVALID_CREDENTIALS', 'Email o contraseña incorrectos');
     }
     if (u.disabled) throw new HttpError(403, 'DISABLED', 'Tu cuenta está deshabilitada');
+    if (u.role === 'organizer') await claimInvites(db, u.id, u.email);
     const s = await createSession(db, u.id);
     setSessionCookie(c, s.id, s.expiresAt);
     return c.json({ user: { id: u.id, email: u.email, name: u.name, role: u.role } });

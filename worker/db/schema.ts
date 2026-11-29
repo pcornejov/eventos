@@ -259,6 +259,26 @@ export const leads = sqliteTable('leads', {
   createdAt: createdAt(),
 });
 
+/** Invitación pendiente a colaborar (el email aún no tiene cuenta); se reclama al registrarse. */
+export const eventInvites = sqliteTable('event_invites', {
+  id: id(),
+  eventId: text('event_id').notNull().references(() => events.id, { onDelete: 'cascade' }),
+  email: text('email').notNull(),
+  role: text('role', { enum: ['collaborator', 'viewer'] }).notNull(),
+  invitedBy: text('invited_by').references(() => users.id, { onDelete: 'set null' }),
+  createdAt: createdAt(),
+}, (t) => [uniqueIndex('event_invites_unique').on(t.eventId, t.email)]);
+
+/** Cola de recordatorios generada por el cron (links listos para enviar por WhatsApp). */
+export const reminderQueue = sqliteTable('reminder_queue', {
+  id: id(),
+  eventId: text('event_id').notNull().references(() => events.id, { onDelete: 'cascade' }),
+  groupId: text('group_id').notNull().references(() => guestGroups.id, { onDelete: 'cascade' }),
+  pending: integer('pending').notNull(),
+  createdAt: createdAt(),
+  sentAt: text('sent_at'),
+}, (t) => [index('reminder_queue_event_idx').on(t.eventId)]);
+
 /** Intento de pago (checkout) del PaymentProvider; `ref` es el identificador ante el proveedor. */
 export const paymentIntents = sqliteTable('payment_intents', {
   ref: text('ref').primaryKey(),

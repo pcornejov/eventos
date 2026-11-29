@@ -23,6 +23,8 @@ import { putImage } from './media';
 import { badRequest } from '../lib/http';
 import { guestGroups, guests } from '../db/schema';
 import { inviteMessage, inviteUrl, waLink } from '../../shared/whatsapp';
+import { pendingQueue } from '../services/reminders';
+import { reminderQueue } from '../db/schema';
 
 export const eventRoutes = new Hono<AppEnv>();
 
@@ -194,6 +196,30 @@ eventRoutes.post('/:eventId/links/reminded', async (c) => {
   assertFeature(await getEntitlements(db, event.id), 'feature_reminders');
   const { groupIds } = await body(c, z.object({ groupIds: z.array(z.string()).min(1).max(1000) }));
   await db.update(guestGroups).set({ remindedAt: new Date().toISOString() }).where(and(eq(guestGroups.eventId, event.id), inArray(guestGroups.id, groupIds)));
+  return c.json({ ok: true });
+});
+
+/** Cola de recordatorios generada por el cron diario (Pro). */
+eventRoutes.get('/:eventId/reminders', async (c) => {
+  const db = c.get('db');
+  const event = c.get('event');
+  assertFeature(await getEntitlements(db, event.id), 'feature_reminders');
+  const origin = new URL(c.req.url).origin;
+  const queue = await pendingQueue(db, event.id);
+  return c.json({
+    queue: queue.map((q) => {
+      const url = inviteUrl(origin, event.slug, q.token);
+      return { ...q, url, whatsapp: waLink(q.phone, inviteMessage({ eventTitle: event.title, groupName: q.name, url, reminder: true })) };
+    }),
+  });
+});
+
+eventRoutes.post('/:eventId/reminders/:qid/sent', async (c) => {
+  const db = c.get('db');
+  const event = c.get('event');
+  const r = await db.update(reminderQueue).set({ sentAt: new Date().toISOString() }).where(and(eq(reminderQueue.id, c.req.param('qid')), eq(reminderQueue.eventId, event.id))).returning();
+  if (!r.length) throw notFound('Recordatorio');
+  await db.update(guestGroups).set({ remindedAt: new Date().toISOString() }).where(eq(guestGroups.id, r[0].groupId));
   return c.json({ ok: true });
 });
 

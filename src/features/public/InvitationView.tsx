@@ -47,11 +47,11 @@ export function InvitationView({ data, children, preview }: { data: PublicInvita
           <div className="h-40 w-full sm:h-56" style={{ background: `linear-gradient(135deg, ${accent}, ${primary})` }} />
         )}
       </header>
-      <main className="mx-auto -mt-16 max-w-2xl px-4 pb-16">
+      <main className="relative z-10 mx-auto -mt-16 max-w-2xl px-4 pb-16">
         <section className="rounded-3xl p-6 text-center shadow-xl sm:p-10" style={{ background: dark ? '#1e1b4b' : '#ffffff' }}>
           {inv.hosts && <p className="text-sm uppercase tracking-[0.2em] opacity-70">{inv.hosts}</p>}
           <h1 className={`mt-3 text-4xl sm:text-5xl ${serif ? 'font-display' : 'font-semibold'}`} style={{ color: primary }}>{headline}</h1>
-          <p className="mt-4 text-lg capitalize">{new Intl.DateTimeFormat('es-CL', { timeZone: TZ, dateStyle: 'full' }).format(date)}</p>
+          <p className="mt-4 text-lg first-letter:uppercase">{new Intl.DateTimeFormat('es-CL', { timeZone: TZ, dateStyle: 'full' }).format(date)}</p>
           <p className="opacity-80">{new Intl.DateTimeFormat('es-CL', { timeZone: TZ, timeStyle: 'short' }).format(date)} hrs</p>
           {!cd.done && (
             <div className="mt-6 flex justify-center gap-3" aria-label="Cuenta regresiva">

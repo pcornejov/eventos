@@ -71,3 +71,10 @@ Registro de decisiones tomadas durante la implementación cuando el plan era amb
 - **Finanzas demo**: compras Pro pagadas, suscripciones activas, aportes (bruto/comisión/neto), fees por lead devengados según convenio y reembolso simulado de aportes vía `PaymentProvider.refund`.
 - **Configuración**: `gift_fee_bps` (entero, máx. 5000 = 50 %), `gift_min_contribution_clp`, textos legales y WhatsApp de soporte.
 - Un admin no puede deshabilitarse ni quitarse el rol a sí mismo.
+- **Lighthouse**: `/i/:slug` lleva `noindex` a propósito (invitaciones privadas), por eso la categoría SEO no se evalúa en el gate; se exige Performance ≥ 85 (`scripts/lighthouse.sh`).
+
+## Fase 9
+- **Colaboradores** (`feature_collaborators`): el owner invita por email con rol `collaborator` (edita) o `viewer` (solo lectura). Si el email no tiene cuenta, queda en `event_invites` (migración 0002) y se reclama automáticamente al registrarse o iniciar sesión. Los proveedores no pueden colaborar.
+- **Check-in** (`feature_checkin`): el QR de cada grupo codifica su link personal (`/i/:slug?g=token`), así sirve tanto para confirmar como para entrar. La vista `/checkin/:eventId` escanea con la cámara (`getUserMedia` + `jsqr`, cargado bajo demanda), permite buscar por código o nombre y marcar a todo el grupo. Los QRs se generan en el navegador (`qrcode`) y se pueden imprimir.
+- **Cron diario** (12:00 UTC): purga sesiones vencidas y genera `reminder_queue` para eventos futuros con `feature_reminders`: grupos con pendientes no recordados en 7 días, sin duplicar. La cola aparece en **Envío** con links de WhatsApp; al enviar se marca `sent_at` y `reminded_at`.
+- **Deploy** (`scripts/deploy.sh`): crea D1/R2 si faltan y escribe el `database_id` real en `wrangler.jsonc`, aplica migraciones y seed remotos, define `MOCK_PAYMENT_SECRET`, despliega con `APP_ENV=production` y corre `scripts/smoke.sh`.

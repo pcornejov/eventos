@@ -4,6 +4,7 @@ import { api } from '../../../lib/api';
 import { Badge, EmptyState, ErrorText, PageHeader, SkeletonRows } from '../../../components/ui';
 import { useEventDetail, useEventId, usePlan } from '../EventContext';
 import { formatDateTime } from '../../../lib/format';
+import { QrCode } from '../QrCode';
 
 interface LinkRow { groupId: string; name: string; url: string; phone: string | null; pending: number; members: number; remindedAt: string | null; whatsapp: string }
 
@@ -14,6 +15,16 @@ export default function Send() {
   const { has } = usePlan();
   const [mode, setMode] = useState<'all' | 'pending'>('all');
   const [copied, setCopied] = useState<string | null>(null);
+  const [qr, setQr] = useState<string | null>(null);
+  const queue = useQuery({
+    queryKey: ['reminder-queue', eventId],
+    queryFn: () => api.get<{ queue: { id: string; name: string; pending: number; url: string; whatsapp: string; createdAt: string }[] }>(`/api/app/events/${eventId}/reminders`),
+    enabled: has('feature_reminders'),
+  });
+  const sent = useMutation({
+    mutationFn: (qid: string) => api.post(`/api/app/events/${eventId}/reminders/${qid}/sent`),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['reminder-queue', eventId] }); qc.invalidateQueries({ queryKey: ['links', eventId] }); },
+  });
   const q = useQuery({
     queryKey: ['links', eventId, mode],
     queryFn: () => api.get<{ links: LinkRow[] }>(`/api/app/events/${eventId}/links${mode === 'pending' ? '?pending=1' : ''}`),
@@ -34,6 +45,20 @@ export default function Send() {
         <div className="min-w-0"><div className="text-sm font-medium">Link general (sin confirmación personalizada)</div><div className="truncate text-sm text-stone-500">{publicUrl}</div></div>
         <button className="btn-secondary" onClick={() => copy(publicUrl, 'general')}>{copied === 'general' ? 'Copiado ✓' : 'Copiar link'}</button>
       </div>
+      {queue.data && queue.data.queue.length > 0 && (
+        <div className="card mb-4 border-amber-200 bg-amber-50">
+          <h2 className="font-semibold text-amber-900">🔔 Recordatorios sugeridos hoy ({queue.data.queue.length})</h2>
+          <p className="mb-2 text-xs text-amber-800">Generados automáticamente para grupos con invitados pendientes.</p>
+          <ul className="space-y-1">
+            {queue.data.queue.map((r) => (
+              <li key={r.id} className="flex items-center justify-between gap-2 text-sm">
+                <span>{r.name} · {r.pending} pendientes</span>
+                <a className="btn btn-sm bg-emerald-600 text-white" href={r.whatsapp} target="_blank" rel="noreferrer" onClick={() => sent.mutate(r.id)}>Enviar</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <div className="mb-4 flex gap-2">
         <button className={mode === 'all' ? 'btn-primary' : 'btn-secondary'} onClick={() => setMode('all')}>Todos los grupos</button>
         <button className={mode === 'pending' ? 'btn-primary' : 'btn-secondary'} onClick={() => setMode('pending')}>Recordatorio a pendientes {has('feature_reminders') ? '' : '🔒'}</button>
@@ -59,11 +84,13 @@ export default function Send() {
                       {l.remindedAt && <div className="text-xs text-stone-400">Recordado {formatDateTime(l.remindedAt)}</div>}
                     </div>
                     <div className="flex shrink-0 gap-2">
+                      <button className="btn-secondary btn-sm" onClick={() => setQr(qr === l.groupId ? null : l.groupId)} aria-label={`QR de ${l.name}`}>QR</button>
                       <button className="btn-secondary btn-sm" onClick={() => copy(l.url, l.groupId)}>{copied === l.groupId ? 'Copiado ✓' : 'Copiar'}</button>
                       <a className="btn btn-sm bg-emerald-600 text-white hover:bg-emerald-700" href={l.whatsapp} target="_blank" rel="noreferrer" onClick={() => mode === 'pending' && mark.mutate([l.groupId])}>
                         Enviar por WhatsApp{l.phone ? '' : ' (elegir contacto)'}
                       </a>
                     </div>
+                    {qr === l.groupId && <div className="flex justify-center sm:order-last"><QrCode value={l.url} label={l.name} /></div>}
                   </li>
                 ))}
               </ul>
