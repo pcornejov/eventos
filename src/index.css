@@ -1,39 +1,63 @@
 @import "tailwindcss";
 
+/* Sistema de diseño Party Pass: morado profundo + lima eléctrico + crema + rosado. */
 @theme {
-  --color-brand-50: #fff1f2;
-  --color-brand-100: #ffe4e6;
-  --color-brand-200: #fecdd3;
-  --color-brand-500: #e11d48;
-  --color-brand-600: #be123c;
-  --color-brand-700: #9f1239;
-  --color-brand-800: #881337;
-  --font-display: "Georgia", "Times New Roman", serif;
+  --color-brand-50: #f7f0fb;
+  --color-brand-100: #efe2f6;
+  --color-brand-200: #dcc4ec;
+  --color-brand-300: #c09ad9;
+  --color-brand-500: #7a3fa0;
+  --color-brand-600: #55207a;
+  --color-brand-700: #3b0d55;
+  --color-brand-800: #2a0840;
+  --color-brand-900: #1e0630;
+  --color-lime: #e4f72a;
+  --color-lime-dark: #cfe015;
+  --color-pink: #f1b8ec;
+  --color-coral: #ff6b9a;
+  --color-violet: #7c4dff;
+  --color-cream: #fbf1e7;
+  --color-cream-dark: #f2e3d3;
+  --color-ink: #1e0630;
+  --color-muted: #5b2c79;
+  --font-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 html { -webkit-text-size-adjust: 100%; }
-body { @apply bg-stone-50 text-stone-900 antialiased; }
+body { @apply bg-cream font-sans text-ink antialiased; }
+h1, h2, h3 { text-wrap: balance; }
 
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600;
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 active:scale-[0.98];
+}
+
+@utility font-display-tight {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 0.92;
 }
 
 @layer components {
   .btn-primary { @apply btn bg-brand-700 text-white hover:bg-brand-800; }
-  .btn-secondary { @apply btn border border-stone-300 bg-white text-stone-800 hover:bg-stone-100; }
-  .btn-ghost { @apply btn text-stone-700 hover:bg-stone-100; }
+  .btn-lime { @apply btn bg-lime text-brand-700 font-bold hover:bg-lime-dark; }
+  .btn-secondary { @apply btn border-2 border-brand-700/15 bg-white text-brand-700 hover:border-brand-700/40; }
+  .btn-ghost { @apply btn text-brand-700 hover:bg-brand-700/5; }
   .btn-danger { @apply btn bg-red-600 text-white hover:bg-red-700; }
-  .btn-sm { @apply px-2.5 py-1 text-xs; }
-  .input { @apply block w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm shadow-sm placeholder:text-stone-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-200 focus:outline-none; }
-  .label { @apply mb-1 block text-sm font-medium text-stone-700; }
-  .card { @apply rounded-xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5; }
-  .badge { @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium; }
+  .btn-sm { @apply px-3 py-1.5 text-xs; }
+  .input { @apply block w-full rounded-2xl border-2 border-brand-700/10 bg-white px-4 py-2.5 text-sm text-ink placeholder:text-brand-700/40 focus:border-brand-500 focus:outline-none; }
+  .label { @apply mb-1.5 block text-sm font-semibold text-brand-700; }
+  .card { @apply rounded-3xl bg-white p-5 shadow-[0_1px_0_rgba(59,13,85,0.04)] sm:p-6; }
+  .badge { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold; }
   .table-base { @apply w-full text-left text-sm; }
-  .table-base th { @apply border-b border-stone-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-stone-500; }
-  .table-base td { @apply border-b border-stone-100 px-3 py-2 align-top; }
-  .skeleton { @apply animate-pulse rounded bg-stone-200; }
+  .table-base th { @apply border-b border-brand-700/10 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-muted; }
+  .table-base td { @apply border-b border-brand-700/5 px-4 py-3 align-top; }
+  .skeleton { @apply animate-pulse rounded-2xl bg-brand-700/10; }
+  .eyebrow { @apply inline-block rounded-full bg-pink px-4 py-1.5 text-xs font-bold tracking-wider text-brand-700; }
 }
 
 @media print {
   .no-print { display: none !important; }
+  body { background: #fff; }
 }

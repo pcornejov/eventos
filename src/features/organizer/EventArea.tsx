@@ -24,21 +24,21 @@ function Inner() {
   if (error || !data) return <div className="p-6"><ErrorText error={error ?? new Error('Evento no encontrado')} /></div>;
   const base = `/app/e/${data.event.id}`;
   const nav: NavItem[] = [
-    { to: '/app', label: '← Mis eventos', end: true },
-    { to: base, label: 'Resumen', icon: '📊', end: true },
-    { to: `${base}/invitados`, label: 'Invitados', icon: '👥' },
-    { to: `${base}/invitacion`, label: 'Invitación', icon: '💌' },
-    { to: `${base}/envio`, label: 'Envío', icon: '📲' },
-    { to: `${base}/confirmaciones`, label: 'Confirmaciones', icon: '✅' },
-    { to: `${base}/regalos`, label: 'Regalos', icon: '🎁' },
-    { to: `${base}/presupuesto`, label: 'Presupuesto', icon: '💰' },
-    { to: `${base}/mesas`, label: 'Mesas', icon: '🪑' },
-    { to: `${base}/checklist`, label: 'Checklist', icon: '📝' },
-    { to: `${base}/proveedores`, label: 'Proveedores', icon: '🤝' },
-    { to: `${base}/colaboradores`, label: 'Colaboradores', icon: '🧑‍🤝‍🧑' },
-    { to: `/checkin/${data.event.id}`, label: 'Check-in QR', icon: '📷' },
-    { to: `${base}/plan`, label: 'Plan', icon: '⭐' },
-    { to: `${base}/ajustes`, label: 'Ajustes', icon: '⚙️' },
+    { to: '/app', label: 'Mis eventos', icon: 'back', end: true },
+    { to: base, label: 'Resumen', icon: 'chart', end: true },
+    { to: `${base}/invitados`, label: 'Invitados', icon: 'users' },
+    { to: `${base}/invitacion`, label: 'Invitación', icon: 'mail' },
+    { to: `${base}/envio`, label: 'Envío', icon: 'send' },
+    { to: `${base}/confirmaciones`, label: 'Confirmaciones', icon: 'check' },
+    { to: `${base}/regalos`, label: 'Regalos', icon: 'gift' },
+    { to: `${base}/presupuesto`, label: 'Presupuesto', icon: 'money' },
+    { to: `${base}/mesas`, label: 'Mesas', icon: 'table' },
+    { to: `${base}/checklist`, label: 'Checklist', icon: 'list' },
+    { to: `${base}/proveedores`, label: 'Proveedores', icon: 'handshake' },
+    { to: `${base}/colaboradores`, label: 'Colaboradores', icon: 'team' },
+    { to: `/checkin/${data.event.id}`, label: 'Check-in QR', icon: 'qr' },
+    { to: `${base}/plan`, label: 'Plan', icon: 'star' },
+    { to: `${base}/ajustes`, label: 'Ajustes', icon: 'settings' },
   ];
   const code = data.entitlements.plan.code;
   return (

@@ -10,16 +10,16 @@ import { EVENT_TYPE_LABELS, PROVIDER_CATEGORIES, REGIONS, type EventType } from 
 import { bpsToPercentLabel } from '@shared/gifts';
 
 const NAV = [
-  { to: '/admin', label: 'Resumen', icon: '📊', end: true },
-  { to: '/admin/planes', label: 'Planes y límites', icon: '⭐' },
-  { to: '/admin/plantillas', label: 'Plantillas', icon: '🎨' },
-  { to: '/admin/proveedores', label: 'Proveedores', icon: '🏪' },
-  { to: '/admin/convenios', label: 'Convenios', icon: '🤝' },
-  { to: '/admin/usuarios', label: 'Usuarios', icon: '👤' },
-  { to: '/admin/eventos', label: 'Eventos', icon: '🗓️' },
-  { to: '/admin/finanzas', label: 'Finanzas', icon: '💵' },
-  { to: '/admin/configuracion', label: 'Configuración', icon: '⚙️' },
-  { to: '/admin/auditoria', label: 'Auditoría', icon: '📜' },
+  { to: '/admin', label: 'Resumen', icon: 'chart', end: true },
+  { to: '/admin/planes', label: 'Planes y límites', icon: 'star' },
+  { to: '/admin/plantillas', label: 'Plantillas', icon: 'palette' },
+  { to: '/admin/proveedores', label: 'Proveedores', icon: 'store' },
+  { to: '/admin/convenios', label: 'Convenios', icon: 'handshake' },
+  { to: '/admin/usuarios', label: 'Usuarios', icon: 'user' },
+  { to: '/admin/eventos', label: 'Eventos', icon: 'calendar' },
+  { to: '/admin/finanzas', label: 'Finanzas', icon: 'dollar' },
+  { to: '/admin/configuracion', label: 'Configuración', icon: 'settings' },
+  { to: '/admin/auditoria', label: 'Auditoría', icon: 'scroll' },
 ];
 
 export default function AdminArea() {

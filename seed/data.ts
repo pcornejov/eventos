@@ -72,8 +72,8 @@ const PLAN_LIMITS: Record<'free' | 'pro' | 'planner', Record<LimitKey, number>> 
 
 const TEMPLATES = [
   { id: 'tpl-clasica', name: 'Clásica', eventType: 'wedding', isPremium: false, config: { layout: 'classic', primaryColor: '#9f1239', accentColor: '#f5e6d3', font: 'serif', background: '#fffaf5' } },
-  { id: 'tpl-minimal', name: 'Minimal', eventType: 'any', isPremium: false, config: { layout: 'minimal', primaryColor: '#1c1917', accentColor: '#e7e5e4', font: 'sans', background: '#ffffff' } },
-  { id: 'tpl-fiesta', name: 'Fiesta', eventType: 'birthday', isPremium: false, config: { layout: 'party', primaryColor: '#7c3aed', accentColor: '#fde68a', font: 'sans', background: '#faf5ff' } },
+  { id: 'tpl-minimal', name: 'Rosa', eventType: 'any', isPremium: false, config: { layout: 'minimal', primaryColor: '#d6336c', accentColor: '#f1b8ec', font: 'sans', background: '#fff5f8' } },
+  { id: 'tpl-fiesta', name: 'Party Pass', eventType: 'any', isPremium: false, config: { layout: 'party', primaryColor: '#3b0d55', accentColor: '#e4f72a', font: 'sans', background: '#fbf1e7' } },
   { id: 'tpl-jardin', name: 'Jardín', eventType: 'wedding', isPremium: true, config: { layout: 'garden', primaryColor: '#3f6212', accentColor: '#ecfccb', font: 'serif', background: '#f7fee7' } },
   { id: 'tpl-noche', name: 'Noche dorada', eventType: 'wedding', isPremium: true, config: { layout: 'night', primaryColor: '#b45309', accentColor: '#1e1b4b', font: 'serif', background: '#0f0d24' } },
   { id: 'tpl-corporativa', name: 'Corporativa', eventType: 'corporate', isPremium: true, config: { layout: 'corporate', primaryColor: '#0369a1', accentColor: '#e0f2fe', font: 'sans', background: '#f8fafc' } },

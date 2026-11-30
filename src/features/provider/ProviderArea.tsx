@@ -16,9 +16,9 @@ const useMe = () => useQuery({ queryKey: ['provider-me'], queryFn: () => api.get
 
 export default function ProviderArea() {
   const nav = [
-    { to: '/proveedor', label: 'Leads', icon: '📥', end: true },
-    { to: '/proveedor/perfil', label: 'Perfil y galería', icon: '🏪' },
-    { to: '/proveedor/convenios', label: 'Convenios', icon: '🤝' },
+    { to: '/proveedor', label: 'Leads', icon: 'inbox', end: true },
+    { to: '/proveedor/perfil', label: 'Perfil y galería', icon: 'store' },
+    { to: '/proveedor/convenios', label: 'Convenios', icon: 'handshake' },
   ];
   return (
     <Shell title="Proveedor" nav={nav}>

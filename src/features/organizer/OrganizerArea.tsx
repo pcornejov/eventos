@@ -11,8 +11,8 @@ export default function OrganizerArea() {
   return (
     <Suspense fallback={<PageLoader />}>
       <Routes>
-        <Route index element={<Shell title="Mis eventos" nav={[{ to: '/app', label: 'Mis eventos', icon: '🗓️', end: true }, { to: '/app/nuevo', label: 'Nuevo evento', icon: '➕' }, { to: '/proveedores', label: 'Proveedores', icon: '🤝' }]}><EventsList /></Shell>} />
-        <Route path="nuevo" element={<Shell title="Nuevo evento" nav={[{ to: '/app', label: 'Mis eventos', icon: '🗓️', end: true }, { to: '/app/nuevo', label: 'Nuevo evento', icon: '➕' }]}><NewEvent /></Shell>} />
+        <Route index element={<Shell title="Mis eventos" nav={[{ to: '/app', label: 'Mis eventos', icon: 'calendar', end: true }, { to: '/app/nuevo', label: 'Nuevo evento', icon: 'plus' }, { to: '/proveedores', label: 'Proveedores', icon: 'handshake' }]}><EventsList /></Shell>} />
+        <Route path="nuevo" element={<Shell title="Nuevo evento" nav={[{ to: '/app', label: 'Mis eventos', icon: 'calendar', end: true }, { to: '/app/nuevo', label: 'Nuevo evento', icon: 'plus' }]}><NewEvent /></Shell>} />
         <Route path="e/:eventId/*" element={<EventArea />} />
       </Routes>
     </Suspense>

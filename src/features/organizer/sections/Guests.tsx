@@ -88,7 +88,7 @@ export default function Guests() {
         <>
           <div className="mb-3 flex flex-col gap-2 sm:flex-row">
             <input className="input sm:max-w-xs" placeholder="Buscar por nombre, grupo o etiqueta…" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Buscar" />
-            <select className="input sm:w-44" value={status} onChange={(e) => setStatus(e.target.value as RsvpStatus | '')} aria-label="Filtrar por confirmación">
+            <select className="input sm:w-56" value={status} onChange={(e) => setStatus(e.target.value as RsvpStatus | '')} aria-label="Filtrar por confirmación">
               <option value="">Todas las respuestas</option>
               {Object.entries(RSVP_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>

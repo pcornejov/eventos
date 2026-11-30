@@ -1,9 +1,17 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../lib/api';
-import { Badge, EmptyState, PageHeader, SkeletonRows, ErrorText } from '../../components/ui';
+import { Badge, PageHeader, SkeletonRows, ErrorText } from '../../components/ui';
 import { daysUntil, formatDate } from '../../lib/format';
 import { EVENT_TYPE_LABELS, type EventType } from '@shared/schemas';
+import { Icon } from '../../components/brand/Icon';
+
+const CARD_LOOKS = [
+  { cls: 'bg-brand-700 text-white', sub: 'text-brand-100', badge: 'bg-lime text-brand-700' },
+  { cls: 'bg-lime text-brand-700', sub: 'text-brand-700/70', badge: 'bg-brand-700 text-lime' },
+  { cls: 'bg-pink text-brand-700', sub: 'text-brand-700/70', badge: 'bg-brand-700 text-lime' },
+  { cls: 'bg-white text-brand-700', sub: 'text-muted', badge: 'bg-lime text-brand-700' },
+];
 
 interface Row { id: string; title: string; type: EventType; date: string; status: string; planCode: string; guestCount: number; confirmed: number; isOwner: boolean; venueName: string | null }
 
@@ -13,36 +21,40 @@ export default function EventsList() {
     <div>
       <PageHeader
         title="Mis eventos"
-        subtitle={q.data?.subscription ? `Plan ${q.data.subscription.planCode} activo` : 'Plan Free: 1 evento activo y hasta 20 invitados por evento'}
+        subtitle={q.data?.subscription ? `Suscripción ${q.data.subscription.planCode} activa` : q.data ? `${q.data.events.length} ${q.data.events.length === 1 ? 'evento' : 'eventos'}` : undefined}
         actions={<Link to="/app/nuevo" className="btn-primary">Crear evento</Link>}
       />
       {q.isLoading && <SkeletonRows rows={3} />}
       <ErrorText error={q.error} />
-      {q.data && q.data.events.length === 0 && (
-        <EmptyState icon="💍" title="Aún no tienes eventos" description="Crea tu primer evento y empieza a invitar en minutos." action={<Link to="/app/nuevo" className="btn-primary">Crear mi evento</Link>} />
-      )}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {q.data?.events.map((e) => {
+        {q.data?.events.map((e, i) => {
           const d = daysUntil(e.date);
+          const look = CARD_LOOKS[i % CARD_LOOKS.length];
           return (
-            <Link key={e.id} to={`/app/e/${e.id}`} className="card block transition hover:-translate-y-0.5 hover:shadow-md">
-              <div className="flex items-center justify-between">
-                <Badge tone="brand">{EVENT_TYPE_LABELS[e.type]}</Badge>
+            <Link key={e.id} to={`/app/e/${e.id}`} className={`group flex min-h-64 flex-col justify-between rounded-[28px] p-6 transition hover:-translate-y-1 hover:shadow-xl ${look.cls}`}>
+              <div className="flex items-center justify-between gap-2">
+                <span className={`text-xs font-bold tracking-widest ${look.sub}`}>{EVENT_TYPE_LABELS[e.type].toUpperCase()}</span>
                 <div className="flex gap-1">
                   {e.status === 'archived' && <Badge>Archivado</Badge>}
                   {!e.isOwner && <Badge tone="blue">Colaborador</Badge>}
-                  <Badge tone={e.planCode === 'free' ? 'stone' : 'green'}>{e.planCode.toUpperCase()}</Badge>
+                  <span className={`badge ${look.badge}`}>{e.planCode.toUpperCase()}</span>
                 </div>
               </div>
-              <h2 className="mt-3 font-display text-xl">{e.title}</h2>
-              <p className="text-sm text-stone-500">{formatDate(e.date)}{e.venueName ? ` · ${e.venueName}` : ''}</p>
-              <div className="mt-4 flex justify-between text-sm">
+              <div>
+                <h2 className="font-display-tight text-4xl">{e.title}</h2>
+                <p className={`mt-2 text-sm ${look.sub}`}>{formatDate(e.date)}{e.venueName ? ` · ${e.venueName}` : ''}</p>
+              </div>
+              <div className="flex items-end justify-between text-sm font-semibold">
                 <span>{e.confirmed}/{e.guestCount} confirmados</span>
-                <span className="font-medium text-brand-700">{d > 0 ? `Faltan ${d} días` : d === 0 ? '¡Es hoy!' : 'Realizado'}</span>
+                <span className="font-display text-2xl font-extrabold">{d > 0 ? `${d} días` : d === 0 ? '¡Hoy!' : 'Realizado'}</span>
               </div>
             </Link>
           );
         })}
+        <Link to="/app/nuevo" className="flex min-h-64 flex-col items-center justify-center gap-3 rounded-[28px] border-2 border-dashed border-brand-700/20 text-brand-700 transition hover:border-brand-700/50 hover:bg-white">
+          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-lime"><Icon name="plus" size={26} /></span>
+          <span className="font-display text-xl font-extrabold">Nuevo evento</span>
+        </Link>
       </div>
     </div>
   );

@@ -89,3 +89,10 @@ Registro de decisiones tomadas durante la implementación cuando el plan era amb
 ## Cambio de nombre a Party Pass
 - Marca visible, títulos, Worker (`party-pass`, URL `https://party-pass.pablo-cornejo-v.workers.dev`), bucket R2 (`party-pass-media`) y códigos de beneficio (`PARTY-…`) pasan a Party Pass.
 - La base D1 conserva el nombre interno `eventos-pro` (D1 no se puede renombrar y no es visible para usuarios).
+
+## Rediseño visual (identidad Party Pass)
+- **Paleta** (tokens en `src/index.css`): morado `#3B0D55` (brand-700), lima `#E4F72A`, rosado `#F1B8EC`, coral `#FF6B9A`, crema `#FBF1E7` (fondo), tinta `#1E0630`. **Tipografías**: Bricolage Grotesque (titulares, `font-display-tight`) + Inter (texto), desde Google Fonts cargadas sin bloquear el render (Lighthouse móvil en `/i/:slug` se mantiene en 99).
+- **Referencias**: identidad del documento de modelo de negocio; ideas (no copias) de Partiful (titulares gigantes, invitación como póster), Plandra (hogar del evento con módulos, notificaciones flotantes) e Invítalo ("3 pasos" con piezas de producto). Titular "La previa empieza aquí." para no parecerse al de Invítalo ("Todo tu evento, en un solo lugar.").
+- **Invitación**: plantillas con fuente sans = formato póster (titular gigante sobre bloque de color); serif = layout elegante de matrimonio. Plantilla por defecto = colores Party Pass. "Fiesta" pasó a "Party Pass" y "Minimal" a "Rosa".
+- **Íconos**: set SVG propio (`src/components/brand/Icon.tsx`) en lugar de emojis en la navegación. Logo provisorio "P" sobre cuadrado lima.
+- La landing solo muestra funciones que existen hoy; amigo secreto, gastos compartidos y álbum quedan para la siguiente etapa.
