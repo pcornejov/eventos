@@ -40,7 +40,7 @@ export function Shell({ nav, title, children, header }: { nav: NavItem[]; title:
       <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between border-b border-stone-200 bg-white/90 px-4 backdrop-blur">
         <div className="flex items-center gap-3">
           <button className="btn-ghost btn-sm lg:hidden" onClick={() => setOpen((o) => !o)} aria-label="Abrir menú" aria-expanded={open}>☰</button>
-          <Link to="/" className="font-display text-lg text-brand-700">eventos-pro</Link>
+          <Link to="/" className="font-display text-lg text-brand-700">Party Pass</Link>
           <span className="hidden text-sm text-stone-400 sm:inline">/ {title}</span>
         </div>
         <div className="flex items-center gap-3">

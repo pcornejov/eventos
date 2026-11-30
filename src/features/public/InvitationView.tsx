@@ -105,7 +105,7 @@ export function InvitationView({ data, children, preview }: { data: PublicInvita
             <a href={`/r/${data.event.slug}`} className="inline-block rounded-full px-6 py-3 font-medium text-white" style={{ background: primary }}>🎁 Ver lista de regalos</a>
           </p>
         )}
-        <footer className="mt-12 text-center text-xs opacity-60">{inv.brandName ? `Organizado por ${inv.brandName}` : <>Invitación creada con <a href="/" className="underline">eventos-pro</a></>}</footer>
+        <footer className="mt-12 text-center text-xs opacity-60">{inv.brandName ? `Organizado por ${inv.brandName}` : <>Invitación creada con <a href="/" className="underline">Party Pass</a></>}</footer>
       </main>
     </div>
   );

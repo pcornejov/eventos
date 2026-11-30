@@ -3,7 +3,7 @@
 # Requiere CLOUDFLARE_API_TOKEN (y CLOUDFLARE_ACCOUNT_ID si el token ve varias cuentas).
 set -euo pipefail
 DB_NAME=eventos-pro
-BUCKET=eventos-pro-media
+BUCKET=party-pass-media
 W="npx wrangler"
 
 echo "▶ Verificando D1 ($DB_NAME)…"

@@ -1,10 +1,10 @@
-# eventos-pro
+# Party Pass
 
 Plataforma para organizar eventos (foco inicial: matrimonios) con panel **pro** para quien organiza, **red curada de proveedores con convenio** y **backoffice autoadministrable**. Demo funcional sobre Cloudflare (un solo Worker: API + SPA + páginas públicas).
 
 > Los pagos son **simulados** (`MockPaymentProvider`). No se cobra dinero real.
 
-**Demo en línea:** https://eventos-pro.pablo-cornejo-v.workers.dev (las contraseñas demo se entregan aparte; ver `seed/.demo-credentials` de quien hizo el deploy).
+**Demo en línea:** https://party-pass.pablo-cornejo-v.workers.dev (las contraseñas demo se entregan aparte; ver `seed/.demo-credentials` de quien hizo el deploy).
 
 ## Stack
 

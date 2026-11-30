@@ -118,7 +118,7 @@ export async function buildSeed(opts: SeedOptions): Promise<string[]> {
   const settings: Record<string, string> = {
     gift_fee_bps: '350',
     gift_min_contribution_clp: '5000',
-    legal_terms: 'Demo: los pagos son simulados. eventos-pro no procesa dinero real en esta versión.',
+    legal_terms: 'Demo: los pagos son simulados. Party Pass no procesa dinero real en esta versión.',
     legal_privacy: 'Tus datos y los de tus invitados se usan solo para organizar tu evento.',
     support_whatsapp: '+56900000000',
   };
@@ -154,8 +154,8 @@ export async function buildSeed(opts: SeedOptions): Promise<string[]> {
       title: dt === 'percent' ? `${dv}% de descuento exclusivo` : `$${dv.toLocaleString('es-CL')} de descuento exclusivo`,
       discount_type: dt,
       discount_value: dv,
-      conditions: 'Válido para eventos contratados a través de eventos-pro. No acumulable.',
-      code: `EVPRO-${slugify(p.name).slice(0, 6).toUpperCase()}`,
+      conditions: 'Válido para eventos contratados a través de Party Pass. No acumulable.',
+      code: `PARTY-${slugify(p.name).slice(0, 6).toUpperCase()}`,
       valid_from: iso(addDays(now, p.expired ? -400 : -30)),
       valid_to: iso(addDays(now, p.expired ? -10 : 335)),
       fee_type: ft,

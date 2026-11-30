@@ -1,4 +1,4 @@
-# eventos-pro — convenciones
+# Party Pass — convenciones
 
 - TypeScript estricto. Montos SIEMPRE en CLP como enteros.
 - Fechas en ISO UTC en BD; mostrar en America/Santiago.

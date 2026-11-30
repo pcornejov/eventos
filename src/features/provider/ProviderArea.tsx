@@ -156,7 +156,7 @@ function Agreements() {
   const now = new Date().toISOString();
   return (
     <div className="max-w-3xl">
-      <PageHeader title="Convenios" subtitle="Los convenios los propone el equipo de eventos-pro; revísalos y acéptalos para publicarlos." />
+      <PageHeader title="Convenios" subtitle="Los convenios los propone el equipo de Party Pass; revísalos y acéptalos para publicarlos." />
       {q.isLoading ? <SkeletonRows /> : q.data?.agreements.length === 0 ? <EmptyState icon="🤝" title="Sin convenios" description="El equipo te propondrá un convenio pronto." /> : (
         <ul className="space-y-3">
           {q.data?.agreements.map((a) => {

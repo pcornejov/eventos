@@ -7,7 +7,7 @@ export function AuthCard({ title, children }: { title: string; children: React.R
   return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-brand-50 to-stone-100 px-4">
       <div className="w-full max-w-sm">
-        <Link to="/" className="mb-6 block text-center font-display text-2xl text-brand-700">eventos-pro</Link>
+        <Link to="/" className="mb-6 block text-center font-display text-2xl text-brand-700">Party Pass</Link>
         <div className="card">
           <h1 className="mb-4 text-lg font-semibold">{title}</h1>
           {children}

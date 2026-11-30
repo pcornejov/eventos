@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "eventos-pro",
+  "name": "party-pass",
   "main": "worker/index.ts",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
@@ -17,7 +17,7 @@
       "migrations_dir": "migrations"
     }
   ],
-  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "eventos-pro-media" }],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "party-pass-media" }],
   "triggers": { "crons": ["0 12 * * *"] },
   "vars": { "APP_ENV": "development", "PAYMENTS_MODE": "mock" },
   "observability": { "enabled": true }

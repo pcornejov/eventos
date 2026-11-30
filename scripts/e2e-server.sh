@@ -8,4 +8,4 @@ npm run build >/dev/null
 DEMO_PASSWORD=${DEMO_PASSWORD:-demo-pass-123} npx tsx seed/build.ts >/dev/null
 npx wrangler d1 migrations apply eventos-pro --local --persist-to "$PERSIST" >/dev/null
 npx wrangler d1 execute eventos-pro --local --persist-to "$PERSIST" --file seed/seed.generated.sql >/dev/null
-exec npx wrangler dev --config dist/eventos_pro/wrangler.json --port "$PORT" --persist-to "$PERSIST" --ip 127.0.0.1 --show-interactive-dev-session=false
+exec npx wrangler dev --config dist/party_pass/wrangler.json --port "$PORT" --persist-to "$PERSIST" --ip 127.0.0.1 --show-interactive-dev-session=false

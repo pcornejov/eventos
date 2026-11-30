@@ -85,3 +85,7 @@ Registro de decisiones tomadas durante la implementación cuando el plan era amb
 - **Modo standalone**: el proxy del entorno de desarrollo reescribe `Authorization`, lo que rompe la subida de Workers Static Assets (usa un JWT propio). `scripts/deploy.sh` detecta el fallo y despliega `worker/standalone.ts`, que embebe `dist/client` en el bundle (~630 KB gzip) con el mismo comportamiento de fallback SPA. Desde una máquina normal el deploy usa Static Assets.
 - **Cron**: la cuenta Free ya usa sus 5 cron triggers en otros Workers, así que el cron diario (sesiones + recordatorios) no quedó activo. La app funciona igual; la cola de recordatorios automáticos no se genera hasta liberar un cron o pasar a Workers Paid.
 - `seed/build.ts` ya no sobrescribe las credenciales reales cuando se usa `DEMO_PASSWORD` (tests/e2e).
+
+## Cambio de nombre a Party Pass
+- Marca visible, títulos, Worker (`party-pass`, URL `https://party-pass.pablo-cornejo-v.workers.dev`), bucket R2 (`party-pass-media`) y códigos de beneficio (`PARTY-…`) pasan a Party Pass.
+- La base D1 conserva el nombre interno `eventos-pro` (D1 no se puede renombrar y no es visible para usuarios).

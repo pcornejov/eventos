@@ -24,7 +24,7 @@ export default function Directory() {
       <PublicHeader />
       <main className="mx-auto max-w-6xl px-4 pb-16">
         <h1 className="font-display text-3xl sm:text-4xl">Red de proveedores con convenio</h1>
-        <p className="mb-6 mt-2 max-w-2xl text-stone-600">Proveedores curados con descuentos exclusivos para quienes organizan con eventos-pro.</p>
+        <p className="mb-6 mt-2 max-w-2xl text-stone-600">Proveedores curados con descuentos exclusivos para quienes organizan con Party Pass.</p>
         {sent && <p className="mb-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800" role="status">¡Solicitud enviada! El proveedor te contactará pronto.</p>}
         <Filters value={f} onChange={setF} facets={q.data?.facets} />
         {q.isLoading ? <SkeletonRows /> : q.data?.providers.length === 0 ? <EmptyState icon="🔎" title="Sin resultados" description="Prueba con otra categoría o región." /> : (

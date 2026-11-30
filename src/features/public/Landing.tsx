@@ -5,7 +5,7 @@ export function PublicHeader() {
   const { user } = useAuth();
   return (
     <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-      <Link to="/" className="font-display text-xl text-brand-700">eventos-pro</Link>
+      <Link to="/" className="font-display text-xl text-brand-700">Party Pass</Link>
       <nav className="flex items-center gap-1 text-sm sm:gap-2">
         <Link to="/proveedores" className="btn-ghost">Proveedores</Link>
         {user ? (
@@ -67,7 +67,7 @@ export default function Landing() {
           </div>
         </div>
       </section>
-      <footer className="border-t border-stone-200 py-8 text-center text-xs text-stone-500">eventos-pro · Demo · Los pagos son simulados</footer>
+      <footer className="border-t border-stone-200 py-8 text-center text-xs text-stone-500">Party Pass · Demo · Los pagos son simulados</footer>
     </div>
   );
 }

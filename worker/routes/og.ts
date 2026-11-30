@@ -5,7 +5,7 @@ import { EVENT_TYPE_LABELS } from '../../shared/schemas';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-const FALLBACK_SHELL = `<!doctype html><html lang="es-CL"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>eventos-pro</title></head><body><div id="root"></div></body></html>`;
+const FALLBACK_SHELL = `<!doctype html><html lang="es-CL"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Party Pass</title></head><body><div id="root"></div></body></html>`;
 
 function formatDate(iso: string) {
   return new Intl.DateTimeFormat('es-CL', { timeZone: 'America/Santiago', dateStyle: 'full', timeStyle: 'short' }).format(new Date(iso));
@@ -30,7 +30,7 @@ export async function invitationPage(c: Context<AppEnv>) {
   const base = shell ?? new Response(FALLBACK_SHELL, { headers: { 'content-type': 'text/html; charset=utf-8' } });
 
   if (!data) {
-    const res = new HTMLRewriter().on('title', { element: (el) => { el.setInnerContent('Invitación no encontrada · eventos-pro'); } }).transform(base);
+    const res = new HTMLRewriter().on('title', { element: (el) => { el.setInnerContent('Invitación no encontrada · Party Pass'); } }).transform(base);
     return new Response(res.body, { status: 404, headers: { 'content-type': 'text/html; charset=utf-8' } });
   }
 

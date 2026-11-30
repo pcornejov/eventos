@@ -54,7 +54,7 @@ export function ProviderCard({ p, href, actions }: { p: Provider; href: string; 
 export function AgreementBox({ a }: { a: Agreement }) {
   return (
     <div className="rounded-xl border-2 border-emerald-300 bg-emerald-50 p-4">
-      <div className="text-xs font-semibold uppercase tracking-wide text-emerald-700">Convenio exclusivo eventos-pro</div>
+      <div className="text-xs font-semibold uppercase tracking-wide text-emerald-700">Beneficio exclusivo Party Pass</div>
       <div className="mt-1 text-lg font-semibold text-emerald-900">{a.title}</div>
       {a.conditions && <p className="mt-1 text-sm text-emerald-800">{a.conditions}</p>}
       <div className="mt-2 flex flex-wrap gap-3 text-sm">
