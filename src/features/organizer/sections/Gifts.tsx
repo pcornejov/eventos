@@ -39,11 +39,11 @@ function GiftsInner() {
         {canWrite && <button className="btn-primary" onClick={() => setEdit({ type: 'fund', targetClp: 0 })}>Agregar regalo</button>}
       </>} />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <Stat label="Recaudado (bruto)" value={<span data-testid="gifts-raised">{formatCLP(d.totals.raised)}</span>} tone="green" />
+        <Stat label="Recaudado (bruto)" value={<span data-testid="gifts-raised">{formatCLP(d.totals.raised)}</span>} tone="lime" />
         <Stat label="Comisiones" value={formatCLP(d.totals.fees)} />
         <Stat label="Neto para ustedes" value={<span data-testid="gifts-net">{formatCLP(d.totals.net)}</span>} tone="brand" />
       </div>
-      {d.items.length === 0 ? <EmptyState icon="🎁" title="Tu lista está vacía" description="Agrega ítems con un valor fijo o fondos abiertos para recibir aportes." /> : (
+      {d.items.length === 0 ? <EmptyState icon="gift" title="Tu lista está vacía" description="Agrega ítems con un valor fijo o fondos abiertos para recibir aportes." /> : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {d.items.map((i) => (
             <div key={i.id} className="card flex flex-col">
@@ -52,9 +52,9 @@ function GiftsInner() {
                 <h3 className="font-semibold">{i.title}</h3>
                 <Badge tone={i.type === 'fund' ? 'blue' : 'stone'}>{i.type === 'fund' ? 'Fondo' : 'Ítem'}</Badge>
               </div>
-              {i.description && <p className="mt-1 text-sm text-stone-500">{i.description}</p>}
-              <div className="mt-3 h-2 overflow-hidden rounded-full bg-stone-100"><div className="h-full bg-emerald-500" style={{ width: `${Math.min(100, (i.raised / i.targetClp) * 100)}%` }} /></div>
-              <div className="mt-1 flex justify-between text-sm"><span>{formatCLP(i.raised)} de {formatCLP(i.targetClp)}</span><span className="text-stone-500">{i.contributions} aportes</span></div>
+              {i.description && <p className="mt-1 text-sm text-muted">{i.description}</p>}
+              <div className="mt-3 h-2 overflow-hidden rounded-full bg-brand-700/5"><div className="h-full bg-lime" style={{ width: `${Math.min(100, (i.raised / i.targetClp) * 100)}%` }} /></div>
+              <div className="mt-1 flex justify-between text-sm"><span>{formatCLP(i.raised)} de {formatCLP(i.targetClp)}</span><span className="text-muted">{i.contributions} aportes</span></div>
               {i.completed && <Badge tone="green">¡Completado!</Badge>}
               {canWrite && <button className="btn-ghost btn-sm mt-auto self-start pt-3" onClick={() => setEdit(i)}>Editar</button>}
             </div>
@@ -62,23 +62,23 @@ function GiftsInner() {
         </div>
       )}
       <section>
-        <h2 className="mb-2 text-lg font-semibold">Aportes</h2>
+        <h2 className="mb-3 font-display text-2xl font-extrabold text-brand-700">Aportes</h2>
         <div className="card overflow-x-auto p-0">
           <table className="table-base min-w-[640px]">
             <thead><tr><th>Fecha</th><th>De</th><th>Regalo</th><th className="text-right">Monto</th><th className="text-right">Comisión</th><th className="text-right">Neto</th><th>Estado</th></tr></thead>
             <tbody>
               {d.contributions.map((c) => (
                 <tr key={c.id}>
-                  <td className="whitespace-nowrap text-stone-500">{formatDateTime(c.createdAt)}</td>
-                  <td><div className="font-medium">{c.contributorName}</div>{c.message && <div className="text-xs text-stone-500">“{c.message}”</div>}</td>
+                  <td className="whitespace-nowrap text-muted">{formatDateTime(c.createdAt)}</td>
+                  <td><div className="font-medium">{c.contributorName}</div>{c.message && <div className="text-xs text-muted">“{c.message}”</div>}</td>
                   <td>{c.giftTitle}</td>
                   <td className="text-right">{formatCLP(c.amountClp)}</td>
-                  <td className="text-right text-stone-500">{formatCLP(c.feeClp)}</td>
+                  <td className="text-right text-muted">{formatCLP(c.feeClp)}</td>
                   <td className="text-right font-medium">{formatCLP(c.netClp)}</td>
                   <td><Badge tone={c.status === 'paid' ? 'green' : c.status === 'pending' ? 'amber' : 'red'}>{c.status === 'paid' ? 'Pagado' : c.status === 'pending' ? 'Pendiente' : c.status === 'refunded' ? 'Reembolsado' : 'Fallido'}</Badge></td>
                 </tr>
               ))}
-              {d.contributions.length === 0 && <tr><td colSpan={7} className="text-center text-stone-500">Aún no hay aportes. Comparte el link de tu lista.</td></tr>}
+              {d.contributions.length === 0 && <tr><td colSpan={7} className="text-center text-muted">Aún no hay aportes. Comparte el link de tu lista.</td></tr>}
             </tbody>
           </table>
         </div>

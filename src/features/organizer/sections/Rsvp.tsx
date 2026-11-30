@@ -29,10 +29,10 @@ export default function Rsvp() {
   const r = s.data.rsvp;
   const responded = r.yes + r.no + r.maybe;
   const steps = [
-    { label: 'Invitados', value: r.total, color: 'bg-stone-400' },
-    { label: 'Respondieron', value: responded, color: 'bg-sky-500' },
-    { label: 'Confirmados', value: r.yes, color: 'bg-emerald-500' },
-    { label: 'Hicieron check-in', value: r.checkedIn, color: 'bg-brand-600' },
+    { label: 'Invitados', value: r.total, color: 'bg-pink' },
+    { label: 'Respondieron', value: responded, color: 'bg-brand-300' },
+    { label: 'Confirmados', value: r.yes, color: 'bg-brand-700' },
+    { label: 'Hicieron check-in', value: r.checkedIn, color: 'bg-lime-dark' },
   ];
   let acc = 0;
   const cumulative = s.data.rsvpByDay.map((d) => ({ date: d.date.slice(5), total: (acc += d.count) }));
@@ -41,36 +41,36 @@ export default function Rsvp() {
       <PageHeader title="Confirmaciones" subtitle="Se actualiza automáticamente." actions={
         has('feature_exports')
           ? <a className="btn-secondary" href={`/api/app/events/${eventId}/rsvp/export.csv`}>Exportar respuestas (CSV)</a>
-          : <span className="text-sm text-stone-500">Exportar respuestas: Pro 🔒</span>
+          : <span className="text-sm text-muted">Exportar respuestas: (Pro)</span>
       } />
       <div className="card">
-        <h2 className="mb-4 font-semibold">Funnel</h2>
+        <h2 className="mb-4 font-display text-xl font-extrabold text-brand-700">Funnel</h2>
         <div className="space-y-3">
           {steps.map((st) => (
             <div key={st.label}>
               <div className="mb-1 flex justify-between text-sm"><span>{st.label}</span><span className="font-semibold">{st.value}{r.total ? ` · ${Math.round((st.value / r.total) * 100)}%` : ''}</span></div>
-              <div className="h-3 overflow-hidden rounded-full bg-stone-100"><div className={`h-full ${st.color}`} style={{ width: `${r.total ? (st.value / r.total) * 100 : 0}%` }} /></div>
+              <div className="h-4 overflow-hidden rounded-full bg-brand-700/5"><div className={`h-full ${st.color}`} style={{ width: `${r.total ? (st.value / r.total) * 100 : 0}%` }} /></div>
             </div>
           ))}
         </div>
       </div>
       {cumulative.length > 1 && (
         <div className="card">
-          <h2 className="mb-2 font-semibold">Respuestas acumuladas</h2>
+          <h2 className="mb-3 font-display text-xl font-extrabold text-brand-700">Respuestas acumuladas</h2>
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={cumulative}><CartesianGrid strokeDasharray="3 3" vertical={false} /><XAxis dataKey="date" tick={{ fontSize: 11 }} /><YAxis allowDecimals={false} tick={{ fontSize: 11 }} /><Tooltip /><Area dataKey="total" name="Respuestas" stroke="#be123c" fill="#fecdd3" /></AreaChart>
+              <AreaChart data={cumulative}><CartesianGrid strokeDasharray="3 3" vertical={false} /><XAxis dataKey="date" tick={{ fontSize: 11 }} /><YAxis allowDecimals={false} tick={{ fontSize: 11 }} /><Tooltip /><Area dataKey="total" name="Respuestas" stroke="#3b0d55" fill="#e4f72a" /></AreaChart>
             </ResponsiveContainer>
           </div>
         </div>
       )}
       <div className="card">
-        <h2 className="mb-3 font-semibold">Preguntas personalizadas</h2>
-        <ul className="mb-4 divide-y divide-stone-100">
-          {qs.data?.questions.length === 0 && <li className="py-2 text-sm text-stone-500">Sin preguntas. Agrega, por ejemplo, alergias o necesidad de transporte.</li>}
+        <h2 className="mb-3 font-display text-xl font-extrabold text-brand-700">Preguntas personalizadas</h2>
+        <ul className="mb-4 divide-y divide-brand-700/5">
+          {qs.data?.questions.length === 0 && <li className="py-2 text-sm text-muted">Sin preguntas. Agrega, por ejemplo, alergias o necesidad de transporte.</li>}
           {qs.data?.questions.map((q) => (
             <li key={q.id} className="flex items-center justify-between py-2 text-sm">
-              <span>{q.label} <span className="text-stone-400">({q.type === 'bool' ? 'Sí/No' : q.type === 'select' ? `opciones: ${q.options.join(', ')}` : 'texto'})</span></span>
+              <span>{q.label} <span className="text-brand-700/50">({q.type === 'bool' ? 'Sí/No' : q.type === 'select' ? `opciones: ${q.options.join(', ')}` : 'texto'})</span></span>
               {canWrite && <button className="btn-ghost btn-sm" onClick={() => del.mutate(q.id)}>Eliminar</button>}
             </li>
           ))}

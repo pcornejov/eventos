@@ -15,7 +15,7 @@ export function UpgradeModalHost() {
       <button className="btn-secondary" onClick={() => setErr(null)}>Ahora no</button>
       {eventId && !isEvents && <Link className="btn-primary" to={`/app/e/${eventId}/plan`} onClick={() => setErr(null)}>Mejorar a Pro</Link>}
     </>}>
-      <div className="space-y-2 text-sm text-stone-600" data-testid="upgrade-modal">
+      <div className="space-y-2 text-sm text-muted" data-testid="upgrade-modal">
         <p>{err?.message}</p>
         {err?.body.limit !== undefined && err.body.limit > 0 && <p>Uso actual: <strong>{err.body.current}</strong> de <strong>{err.body.limit}</strong>.</p>}
         {isEvents && <p>Archiva un evento o suscríbete a <strong>Planner</strong> para gestionar varios eventos a la vez.</p>}

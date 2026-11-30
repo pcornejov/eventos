@@ -58,11 +58,11 @@ export default function NewEvent() {
                 type="button"
                 key={t.id}
                 onClick={() => setForm({ ...form, templateId: t.id })}
-                className={`rounded-xl border-2 p-3 text-left text-sm transition ${form.templateId === t.id ? 'border-brand-600' : 'border-stone-200 hover:border-stone-300'}`}
+                className={`rounded-xl border-2 p-3 text-left text-sm transition ${form.templateId === t.id ? 'border-brand-600' : 'border-brand-700/10 hover:border-brand-700/15'}`}
               >
                 <div className="mb-2 h-12 rounded-lg" style={{ background: `linear-gradient(135deg, ${t.config.background}, ${t.config.accentColor})`, border: `2px solid ${t.config.primaryColor}` }} />
                 <div className="font-medium">{t.name}</div>
-                {t.isPremium && <span className="text-xs text-amber-700">★ Premium (Pro)</span>}
+                {t.isPremium && <span className="badge mt-1 bg-brand-700 text-lime">Premium · Pro</span>}
               </button>
             ))}
           </div>

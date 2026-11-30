@@ -32,7 +32,7 @@ export default function ProviderArea() {
 }
 
 function NeedsProfile() {
-  return <EmptyState icon="🏪" title="Completa tu perfil" description="Crea tu perfil de proveedor para aparecer en la red (requiere aprobación del equipo)." action={<a href="/proveedor/perfil" className="btn-primary">Crear perfil</a>} />;
+  return <EmptyState icon="store" title="Completa tu perfil" description="Crea tu perfil de proveedor para aparecer en la red (requiere aprobación del equipo)." action={<a href="/proveedor/perfil" className="btn-primary">Crear perfil</a>} />;
 }
 
 function Leads() {
@@ -51,26 +51,26 @@ function Leads() {
       {s && (
         <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-5">
           <Stat label="Total" value={s.total} />
-          <Stat label="Nuevos" value={<span data-testid="leads-new">{s.new}</span>} tone="amber" />
+          <Stat label="Nuevos" value={<span data-testid="leads-new">{s.new}</span>} tone="lime" />
           <Stat label="Contactados" value={s.contacted} />
-          <Stat label="Ganados" value={s.won} tone="green" />
+          <Stat label="Ganados" value={s.won} tone="pink" />
           <Stat label="Conversión" value={`${s.conversionPct}%`} tone="brand" />
         </div>
       )}
       <select className="input mb-3 w-auto" value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filtrar por estado">
         <option value="">Todos los estados</option>{Object.entries(LEAD_STATUS_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
       </select>
-      {q.isLoading ? <SkeletonRows /> : leads.length === 0 ? <EmptyState icon="📥" title="Sin leads" description="Cuando un organizador te pida cotización aparecerá aquí." /> : (
+      {q.isLoading ? <SkeletonRows /> : leads.length === 0 ? <EmptyState icon="inbox" title="Sin leads" description="Cuando un organizador te pida cotización aparecerá aquí." /> : (
         <ul className="space-y-3">
           {leads.map((l) => (
             <li key={l.id} className="card" data-testid="lead-card">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                  <div className="font-semibold">{l.eventTitle} <span className="text-sm font-normal text-stone-500">· {EVENT_TYPE_LABELS[l.eventType]} · {formatDate(l.eventDate)}</span></div>
-                  <div className="text-sm text-stone-600">{l.organizerName} · <a className="text-brand-700 underline" href={`mailto:${l.organizerEmail}`}>{l.organizerEmail}</a></div>
-                  {l.agreementTitle && <div className="mt-1"><Badge tone="green">Convenio: {l.agreementTitle}</Badge></div>}
+                  <div className="font-semibold">{l.eventTitle} <span className="text-sm font-normal text-muted">· {EVENT_TYPE_LABELS[l.eventType]} · {formatDate(l.eventDate)}</span></div>
+                  <div className="text-sm text-muted">{l.organizerName} · <a className="text-brand-700 underline" href={`mailto:${l.organizerEmail}`}>{l.organizerEmail}</a></div>
+                  {l.agreementTitle && <div className="mt-1"><Badge tone="brand">Convenio: {l.agreementTitle}</Badge></div>}
                   <p className="mt-2 text-sm">“{l.message}”</p>
-                  <div className="mt-1 text-xs text-stone-400">Recibido {formatDate(l.createdAt, { dateStyle: 'medium', timeStyle: 'short' })}</div>
+                  <div className="mt-1 text-xs text-brand-700/50">Recibido {formatDate(l.createdAt, { dateStyle: 'medium', timeStyle: 'short' })}</div>
                 </div>
                 <select className="input w-40 shrink-0" value={l.status} onChange={(e) => upd.mutate({ id: l.id, status: e.target.value })} aria-label={`Estado del lead de ${l.eventTitle}`}>
                   {Object.entries(LEAD_STATUS_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
@@ -121,14 +121,14 @@ function Profile() {
       {p && (
         <div className="card space-y-4">
           <div>
-            <h2 className="font-semibold">Logo</h2>
+            <h2 className="font-display text-xl font-extrabold text-brand-700">Logo</h2>
             <div className="mt-2 flex items-center gap-3">
               {p.logoUrl && <img src={p.logoUrl} alt="Logo" className="h-16 w-16 rounded-xl object-cover" />}
               <input type="file" accept="image/jpeg,image/png,image/webp" className="text-sm" onChange={(e) => { const file = e.target.files?.[0]; if (file) upload.mutate({ file, kind: 'logo' }); }} aria-label="Subir logo" />
             </div>
           </div>
           <div>
-            <h2 className="font-semibold">Galería ({p.gallery.length}/12)</h2>
+            <h2 className="font-display text-xl font-extrabold text-brand-700">Galería ({p.gallery.length}/12)</h2>
             <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4">
               {p.gallery.map((g) => (
                 <div key={g.key} className="relative">
@@ -157,7 +157,7 @@ function Agreements() {
   return (
     <div className="max-w-3xl">
       <PageHeader title="Convenios" subtitle="Los convenios los propone el equipo de Party Pass; revísalos y acéptalos para publicarlos." />
-      {q.isLoading ? <SkeletonRows /> : q.data?.agreements.length === 0 ? <EmptyState icon="🤝" title="Sin convenios" description="El equipo te propondrá un convenio pronto." /> : (
+      {q.isLoading ? <SkeletonRows /> : q.data?.agreements.length === 0 ? <EmptyState icon="handshake" title="Sin convenios" description="El equipo te propondrá un convenio pronto." /> : (
         <ul className="space-y-3">
           {q.data?.agreements.map((a) => {
             const expired = a.validTo < now;
@@ -166,10 +166,10 @@ function Agreements() {
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                   <div>
                     <div className="font-semibold">{a.title} {expired ? <Badge tone="red">Vencido</Badge> : a.providerAccepted ? <Badge tone="green">Aceptado</Badge> : <Badge tone="amber">Por aceptar</Badge>}</div>
-                    <div className="text-sm text-stone-600">Descuento: {a.discountType === 'percent' ? `${a.discountValue}%` : formatCLP(a.discountValue)} · Código {a.code ?? '—'}</div>
-                    <div className="text-sm text-stone-600">Vigencia: {formatDate(a.validFrom)} – {formatDate(a.validTo)}</div>
-                    <div className="text-sm text-stone-600">Fee para la plataforma: {a.feeType === 'percent' ? `${a.feeValue}% por contratación` : a.feeType === 'fixed' ? `${formatCLP(a.feeValue)} por contratación` : `${formatCLP(a.feeValue)} por lead`}</div>
-                    {a.conditions && <p className="mt-1 text-sm text-stone-500">{a.conditions}</p>}
+                    <div className="text-sm text-muted">Descuento: {a.discountType === 'percent' ? `${a.discountValue}%` : formatCLP(a.discountValue)} · Código {a.code ?? '—'}</div>
+                    <div className="text-sm text-muted">Vigencia: {formatDate(a.validFrom)} – {formatDate(a.validTo)}</div>
+                    <div className="text-sm text-muted">Fee para la plataforma: {a.feeType === 'percent' ? `${a.feeValue}% por contratación` : a.feeType === 'fixed' ? `${formatCLP(a.feeValue)} por contratación` : `${formatCLP(a.feeValue)} por lead`}</div>
+                    {a.conditions && <p className="mt-1 text-sm text-muted">{a.conditions}</p>}
                   </div>
                   {!a.providerAccepted && !expired && <button className="btn-primary shrink-0" onClick={() => accept.mutate(a.id)}>Aceptar convenio</button>}
                 </div>

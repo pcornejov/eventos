@@ -128,7 +128,7 @@ export function InvitationView({ data, children, preview }: { data: PublicInvita
         )}
 
         {inv.musicUrl && !preview && (
-          <p className="mt-6 text-center text-sm"><a className="underline" href={inv.musicUrl} target="_blank" rel="noreferrer" style={{ color: primary }}>🎵 Escucha nuestra canción</a></p>
+          <p className="mt-6 text-center text-sm"><a className="underline" href={inv.musicUrl} target="_blank" rel="noreferrer" style={{ color: primary }}>Escucha nuestra canción</a></p>
         )}
 
         {children}

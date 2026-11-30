@@ -33,18 +33,18 @@ export function ProviderCard({ p, href, actions }: { p: Provider; href: string; 
   return (
     <article className="card flex flex-col">
       <div className="flex items-start gap-3">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-brand-50 text-lg font-semibold text-brand-700">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-lime font-display text-xl font-extrabold text-brand-700">
           {p.logoUrl ? <img src={p.logoUrl} alt="" className="h-full w-full object-cover" loading="lazy" /> : p.name[0]}
         </div>
         <div className="min-w-0">
           <Link to={href} className="font-semibold hover:underline">{p.name}</Link>
-          <div className="text-xs text-stone-500">{p.category} · {p.commune ? `${p.commune}, ` : ''}{p.region}</div>
+          <div className="text-xs text-muted">{p.category} · {p.commune ? `${p.commune}, ` : ''}{p.region}</div>
         </div>
       </div>
-      {p.description && <p className="mt-2 line-clamp-2 text-sm text-stone-600">{p.description}</p>}
+      {p.description && <p className="mt-2 line-clamp-2 text-sm text-muted">{p.description}</p>}
       <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-        {p.priceFromClp ? <span className="text-stone-600">Desde {formatCLP(p.priceFromClp)}</span> : null}
-        {p.agreement && <span className="badge bg-emerald-100 text-emerald-800" title={p.agreement.title}>🤝 Convenio: {discountLabel(p.agreement)}</span>}
+        {p.priceFromClp ? <span className="text-muted">Desde {formatCLP(p.priceFromClp)}</span> : null}
+        {p.agreement && <span className="badge bg-lime text-brand-700" title={p.agreement.title}>Convenio: {discountLabel(p.agreement)}</span>}
       </div>
       {actions && <div className="mt-auto flex flex-wrap gap-2 pt-4">{actions}</div>}
     </article>
@@ -53,13 +53,13 @@ export function ProviderCard({ p, href, actions }: { p: Provider; href: string; 
 
 export function AgreementBox({ a }: { a: Agreement }) {
   return (
-    <div className="rounded-xl border-2 border-emerald-300 bg-emerald-50 p-4">
-      <div className="text-xs font-semibold uppercase tracking-wide text-emerald-700">Beneficio exclusivo Party Pass</div>
-      <div className="mt-1 text-lg font-semibold text-emerald-900">{a.title}</div>
-      {a.conditions && <p className="mt-1 text-sm text-emerald-800">{a.conditions}</p>}
+    <div className="rounded-3xl bg-brand-700 p-6 text-white">
+      <div className="text-xs font-bold uppercase tracking-widest text-pink">Beneficio exclusivo Party Pass</div>
+      <div className="font-display-tight mt-2 text-3xl text-lime">{a.title}</div>
+      {a.conditions && <p className="mt-2 text-sm text-brand-100">{a.conditions}</p>}
       <div className="mt-2 flex flex-wrap gap-3 text-sm">
-        {a.code && <span>Código: <code className="rounded bg-white px-1.5 py-0.5 font-semibold">{a.code}</code></span>}
-        <span className="text-emerald-700">Vigente hasta {formatDate(a.validTo)}</span>
+        {a.code && <span>Código: <code className="rounded-lg bg-lime px-2 py-0.5 font-bold text-brand-700">{a.code}</code></span>}
+        <span className="text-brand-100">Vigente hasta {formatDate(a.validTo)}</span>
       </div>
     </div>
   );
@@ -82,7 +82,7 @@ export function QuoteModal({ provider, eventId, events, onClose, onSent }: { pro
             <select className="input" value={ev} onChange={(e) => setEv(e.target.value)}>{events?.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}</select>
           </Field>
         )}
-        {provider.agreement && <p className="rounded-lg bg-emerald-50 p-2 text-sm text-emerald-800">Tu solicitud incluirá el convenio: <strong>{provider.agreement.title}</strong></p>}
+        {provider.agreement && <p className="rounded-2xl bg-lime p-3 text-sm text-brand-700">Tu solicitud incluirá el convenio: <strong>{provider.agreement.title}</strong></p>}
         <Field label="Mensaje"><textarea className="input" rows={4} required value={message} onChange={(e) => setMessage(e.target.value)} /></Field>
         <ErrorText error={err} />
       </form>

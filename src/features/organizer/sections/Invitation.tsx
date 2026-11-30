@@ -77,7 +77,7 @@ export default function Invitation() {
                 const locked = t.isPremium && !has('feature_premium_templates');
                 return (
                   <button key={t.id} type="button" disabled={locked} onClick={() => setTemplateId(t.id)} title={locked ? 'Disponible en Pro' : t.name}
-                    className={`rounded-lg border-2 p-2 text-left text-xs ${templateId === t.id ? 'border-brand-600' : 'border-stone-200'} ${locked ? 'opacity-50' : ''}`}>
+                    className={`rounded-lg border-2 p-2 text-left text-xs ${templateId === t.id ? 'border-brand-600' : 'border-brand-700/10'} ${locked ? 'opacity-50' : ''}`}>
                     <div className="mb-1 h-8 rounded" style={{ background: `linear-gradient(135deg, ${t.config.background}, ${t.config.accentColor})`, border: `2px solid ${t.config.primaryColor}` }} />
                     {t.name} {t.isPremium && '★'}
                   </button>
@@ -92,8 +92,8 @@ export default function Invitation() {
             <input type="file" accept="image/jpeg,image/png,image/webp" className="text-sm" disabled={!canWrite} onChange={(e) => { const f = e.target.files?.[0]; if (f) upload.mutate(f); }} />
           </Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Color principal"><input type="color" className="h-10 w-full rounded" value={inv.primaryColor ?? tpl?.config.primaryColor ?? '#9f1239'} onChange={(e) => set({ primaryColor: e.target.value })} /></Field>
-            <Field label="Color de acento"><input type="color" className="h-10 w-full rounded" value={inv.accentColor ?? tpl?.config.accentColor ?? '#fff1f2'} onChange={(e) => set({ accentColor: e.target.value })} /></Field>
+            <Field label="Color principal"><input type="color" className="h-10 w-full rounded" value={inv.primaryColor ?? tpl?.config.primaryColor ?? '#3b0d55'} onChange={(e) => set({ primaryColor: e.target.value })} /></Field>
+            <Field label="Color de acento"><input type="color" className="h-10 w-full rounded" value={inv.accentColor ?? tpl?.config.accentColor ?? '#e4f72a'} onChange={(e) => set({ accentColor: e.target.value })} /></Field>
           </div>
           <Field label="Código de vestimenta"><input className="input" value={inv.dressCode ?? ''} onChange={(e) => set({ dressCode: e.target.value })} placeholder="Formal, cóctel…" /></Field>
           <Field label="Música (URL de Spotify o YouTube)"><input className="input" type="url" value={inv.musicUrl ?? ''} onChange={(e) => set({ musicUrl: e.target.value })} /></Field>
@@ -113,8 +113,8 @@ export default function Invitation() {
           </div>
           {has('feature_branding') && <Field label="Marca propia (Planner)"><input className="input" value={inv.brandName ?? ''} onChange={(e) => set({ brandName: e.target.value })} placeholder="Tu productora" /></Field>}
         </div>
-        <div className="overflow-hidden rounded-2xl border border-stone-200 shadow-inner" aria-label="Vista previa">
-          <div className="bg-stone-800 px-3 py-1.5 text-xs text-stone-300">Vista previa</div>
+        <div className="overflow-hidden rounded-2xl border border-brand-700/10 shadow-inner" aria-label="Vista previa">
+          <div className="bg-brand-700 px-3 py-1.5 text-xs text-brand-200">Vista previa</div>
           <div className="max-h-[80vh] overflow-y-auto">
             <InvitationView data={preview} preview />
           </div>

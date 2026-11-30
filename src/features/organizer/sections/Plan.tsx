@@ -41,30 +41,30 @@ export default function Plan() {
   return (
     <div className="space-y-6">
       <PageHeader title="Plan del evento" subtitle={<>Plan actual: <strong>{q.data.current.plan.name}</strong>{q.data.current.source === 'subscription' ? ' (por tu suscripción Planner)' : ''}</>} />
-      {sp.get('ok') && cur !== 'free' && <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800" role="status">¡Listo! Tu evento ya es {q.data.current.plan.name}. 🎉</p>}
+      {sp.get('ok') && cur !== 'free' && <p className="rounded-3xl bg-lime p-5 font-display text-xl font-extrabold text-brand-700" role="status">¡Listo! Tu evento ya es {q.data.current.plan.name}.</p>}
       <ErrorText error={checkout.error ?? planner.error} />
       <div className="grid gap-4 lg:grid-cols-3">
         {ordered.map((p) => (
-          <div key={p.id} className={`card flex flex-col ${p.code === cur ? 'ring-2 ring-brand-600' : ''}`}>
-            <div className="flex items-center justify-between"><h2 className="font-display text-2xl">{p.name}</h2>{p.code === cur && <Badge tone="brand">Actual</Badge>}</div>
-            <div className="mt-1 text-2xl font-semibold">{p.priceClp ? formatCLP(p.priceClp) : 'Gratis'}<span className="text-sm font-normal text-stone-500">{p.billing === 'monthly' ? ' / mes' : p.billing === 'one_time' ? ' por evento' : ''}</span></div>
-            <ul className="mt-4 space-y-1 text-sm">
-              {LIMIT_KEYS.map((k) => <li key={k} className="flex justify-between"><span className="text-stone-600">{LIMIT_LABELS[k]}</span><span className="font-medium">{fmtLimit(k, p.limits[k])}</span></li>)}
+          <div key={p.id} className={`flex flex-col rounded-[28px] p-7 ${p.code === cur ? 'bg-brand-700 text-white' : p.code === 'pro' ? 'bg-lime text-brand-700' : 'bg-white text-brand-700'}`}>
+            <div className="flex items-center justify-between"><h2 className="font-display-tight text-4xl">{p.name}</h2>{p.code === cur && <span className="badge bg-lime text-brand-700">Actual</span>}</div>
+            <div className="mt-2 font-display text-3xl font-extrabold">{p.priceClp ? formatCLP(p.priceClp) : 'Gratis'}<span className="text-sm font-normal opacity-70">{p.billing === 'monthly' ? ' / mes' : p.billing === 'one_time' ? ' por evento' : ''}</span></div>
+            <ul className="mt-5 text-sm">
+              {LIMIT_KEYS.map((k) => <li key={k} className="flex justify-between border-b border-current/10 py-1"><span className="opacity-75">{LIMIT_LABELS[k]}</span><span className="font-medium">{fmtLimit(k, p.limits[k])}</span></li>)}
             </ul>
             <div className="mt-auto pt-5">
-              {p.code === 'pro' && cur === 'free' && <button className="btn-primary w-full" onClick={() => checkout.mutate()} disabled={checkout.isPending}>Mejorar este evento a Pro</button>}
-              {p.code === 'planner' && cur !== 'planner' && <button className="btn-secondary w-full" onClick={() => planner.mutate()} disabled={planner.isPending}>Suscribirme a Planner</button>}
+              {p.code === 'pro' && cur === 'free' && <button className="btn-primary w-full py-3" onClick={() => checkout.mutate()} disabled={checkout.isPending}>Mejorar este evento a Pro</button>}
+              {p.code === 'planner' && cur !== 'planner' && <button className="btn-primary w-full py-3" onClick={() => planner.mutate()} disabled={planner.isPending}>Suscribirme a Planner</button>}
             </div>
           </div>
         ))}
       </div>
       {q.data.purchases.length > 0 && (
         <div className="card">
-          <h2 className="mb-2 font-semibold">Compras</h2>
+          <h2 className="mb-3 font-display text-xl font-extrabold text-brand-700">Compras</h2>
           <ul className="text-sm">{q.data.purchases.map((p) => <li key={p.id} className="flex justify-between py-1"><span>{formatDateTime(p.createdAt)}</span><span>{formatCLP(p.amountClp)} · <Badge tone={p.status === 'paid' ? 'green' : 'amber'}>{p.status === 'paid' ? 'Pagado' : p.status === 'pending' ? 'Pendiente' : 'Fallido'}</Badge></span></li>)}</ul>
         </div>
       )}
-      <p className="text-xs text-stone-500">Demo: los pagos son simulados; no se cobra dinero real.</p>
+      <p className="text-xs text-muted">Demo: los pagos son simulados; no se cobra dinero real.</p>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
+import { Icon, hasIcon } from '../brand/Icon';
 
 export function Spinner({ className = '' }: { className?: string }) {
   return <span role="status" aria-label="Cargando" className={`inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent ${className}`} />;
@@ -22,10 +23,10 @@ export function SkeletonRows({ rows = 5 }: { rows?: number }) {
   );
 }
 
-export function EmptyState({ title, description, action, icon = '✨' }: { title: string; description?: string; action?: ReactNode; icon?: string }) {
+export function EmptyState({ title, description, action, icon = 'sparkles' }: { title: string; description?: string; action?: ReactNode; icon?: string }) {
   return (
     <div className="flex flex-col items-center rounded-3xl bg-white px-6 py-12 text-center">
-      <div className="mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-lime text-3xl" aria-hidden>{icon}</div>
+      <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-lime text-brand-700" aria-hidden>{hasIcon(icon) ? <Icon name={icon} size={30} /> : icon}</div>
       <h3 className="font-display text-2xl font-extrabold tracking-tight text-brand-700">{title}</h3>
       {description && <p className="mt-2 max-w-md text-sm text-muted">{description}</p>}
       {action && <div className="mt-4">{action}</div>}
@@ -64,7 +65,7 @@ export function Modal({ open, onClose, title, children, footer, wide, top }: { o
       >
         <div className="flex items-center justify-between border-b border-brand-700/10 px-6 py-4">
           <h2 className="font-display text-xl font-extrabold tracking-tight text-brand-700">{title}</h2>
-          <button className="btn-ghost btn-sm" onClick={onClose} aria-label="Cerrar">✕</button>
+          <button className="btn-ghost btn-sm" onClick={onClose} aria-label="Cerrar"><Icon name="x" size={18} /></button>
         </div>
         <div className="px-6 py-5">{children}</div>
         {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-brand-700/10 px-6 py-4">{footer}</div>}
@@ -78,7 +79,7 @@ export function Field({ label, children, hint, error }: { label: string; childre
     <label className="block">
       <span className="label">{label}</span>
       {children}
-      {hint && !error && <span className="mt-1 block text-xs text-stone-500">{hint}</span>}
+      {hint && !error && <span className="mt-1 block text-xs text-muted">{hint}</span>}
       {error && <span className="mt-1 block text-xs text-red-600">{error}</span>}
     </label>
   );
@@ -100,9 +101,9 @@ export function Stat({ label, value, hint, tone = 'stone' }: { label: string; va
   };
   const sub = tone === 'brand' || tone === 'dark' ? 'text-brand-100' : 'text-muted';
   return (
-    <div className={`flex flex-col justify-between rounded-3xl p-5 ${bg[tone]}`}>
+    <div className={`flex min-w-0 flex-col justify-between rounded-3xl p-4 sm:p-5 ${bg[tone]}`}>
       <div className={`text-sm font-semibold ${sub}`}>{label}</div>
-      <div className="mt-2 font-display text-4xl font-extrabold tracking-tight">{value}</div>
+      <div className="mt-2 font-display text-2xl font-extrabold tracking-tight [overflow-wrap:anywhere] sm:text-3xl xl:text-4xl">{value}</div>
       {hint && <div className={`mt-1 text-xs ${sub}`}>{hint}</div>}
     </div>
   );

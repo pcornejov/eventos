@@ -16,26 +16,28 @@ export default function Registry() {
   if (q.isLoading) return <PageLoader />;
   if (!q.data) return <div className="p-10 text-center"><h1 className="font-display text-2xl">Lista de regalos no encontrada</h1></div>;
   const { event, items, minContributionClp } = q.data;
-  const primary = event.primaryColor ?? '#9f1239';
+  const primary = event.primaryColor ?? '#3b0d55';
   return (
-    <div className="min-h-screen bg-stone-50">
-      <header className="px-4 py-10 text-center text-white" style={{ background: `linear-gradient(135deg, ${primary}, #1c1917)` }}>
-        <p className="text-sm uppercase tracking-widest opacity-80">Lista de regalos</p>
-        <h1 className="mt-2 font-display text-4xl">{event.title}</h1>
-        <p className="mt-1 opacity-80">{formatDate(event.date)}</p>
-        <a href={`/i/${event.slug}`} className="mt-3 inline-block text-sm underline">Ver invitación</a>
+    <div className="min-h-screen bg-cream">
+      <header className="relative overflow-hidden px-4 pb-16 pt-10 text-white sm:px-6" style={{ background: `radial-gradient(circle at 90% 15%, #e4f72a 0 10%, transparent 10.5%), radial-gradient(circle at 8% 90%, #ff6b9a 0 8%, transparent 8.5%), ${primary}` }}>
+        <div className="mx-auto max-w-5xl">
+          <span className="inline-block rounded-full bg-white/15 px-4 py-1.5 text-sm font-semibold">Lista de regalos</span>
+          <h1 className="font-display-tight mt-10 text-6xl uppercase sm:text-8xl">{event.title}</h1>
+          <p className="mt-4 text-lg font-semibold first-letter:uppercase">{formatDate(event.date)}</p>
+          <a href={`/i/${event.slug}`} className="btn mt-6 bg-white text-brand-700 hover:bg-cream">Ver invitación</a>
+        </div>
       </header>
       <main className="mx-auto max-w-5xl px-4 py-8">
-        {sp.get('gracias') && <p className="mb-6 rounded-xl bg-emerald-50 p-4 text-center text-emerald-800" role="status">¡Gracias por tu aporte! 💝</p>}
+        {sp.get('gracias') && <p className="mb-6 rounded-3xl bg-lime p-5 text-center font-display text-xl font-extrabold text-brand-700" role="status">¡Gracias por tu aporte!</p>}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((i) => (
             <article key={i.id} className="card flex flex-col">
               {i.imageUrl && <img src={i.imageUrl} alt="" className="mb-3 h-40 w-full rounded-lg object-cover" loading="lazy" />}
-              <h2 className="font-semibold">{i.title}</h2>
-              {i.description && <p className="mt-1 text-sm text-stone-500">{i.description}</p>}
-              <div className="mt-3 h-2 overflow-hidden rounded-full bg-stone-100"><div className="h-full" style={{ width: `${Math.min(100, (i.raised / i.targetClp) * 100)}%`, background: primary }} /></div>
-              <p className="mt-1 text-sm text-stone-600">{i.type === 'fund' ? `${formatCLP(i.raised)} reunidos de ${formatCLP(i.targetClp)}` : i.completed ? '¡Completado! Gracias 💕' : `Faltan ${formatCLP(i.remaining)}`}</p>
-              <button className="mt-auto rounded-full py-2 text-sm font-semibold text-white disabled:opacity-40" style={{ background: primary, marginTop: '1rem' }} disabled={i.completed} onClick={() => setGift(i)}>
+              <h2 className="font-display text-xl font-extrabold text-brand-700">{i.title}</h2>
+              {i.description && <p className="mt-1 text-sm text-muted">{i.description}</p>}
+              <div className="mt-3 h-2 overflow-hidden rounded-full bg-brand-700/5"><div className="h-full" style={{ width: `${Math.min(100, (i.raised / i.targetClp) * 100)}%`, background: primary }} /></div>
+              <p className="mt-1 text-sm text-muted">{i.type === 'fund' ? `${formatCLP(i.raised)} reunidos de ${formatCLP(i.targetClp)}` : i.completed ? '¡Completado! Gracias' : `Faltan ${formatCLP(i.remaining)}`}</p>
+              <button className="mt-auto rounded-full py-3 text-sm font-bold text-white disabled:opacity-40" style={{ background: primary, marginTop: '1rem' }} disabled={i.completed} onClick={() => setGift(i)}>
                 {i.completed ? 'Completado' : 'Regalar'}
               </button>
             </article>

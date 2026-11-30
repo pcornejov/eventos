@@ -21,7 +21,7 @@ interface BudgetData {
 export function MoneyInput({ value, onChange, ...rest }: { value: number; onChange: (n: number) => void } & Omit<React.InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'>) {
   return (
     <div className="relative">
-      <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-stone-400">$</span>
+      <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-brand-700/50">$</span>
       <input {...rest} className="input pl-6" inputMode="numeric" value={value ? value.toLocaleString('es-CL') : ''} onChange={(e) => onChange(Number(e.target.value.replace(/\D/g, '') || 0))} />
     </div>
   );
@@ -61,14 +61,14 @@ export default function Budget() {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Estimado" value={formatCLP(t.estimated)} />
         <Stat label="Real (contratado)" value={<span data-testid="budget-committed">{formatCLP(t.committed)}</span>} hint={`${t.usedPct}% del estimado`} tone={t.usedPct > 100 ? 'red' : 'brand'} />
-        <Stat label="Pagado" value={<span data-testid="budget-paid">{formatCLP(t.paid)}</span>} tone="green" />
-        <Stat label="Saldo por pagar" value={<span data-testid="budget-pending">{formatCLP(t.pending)}</span>} tone="amber" hint={t.available >= 0 ? `Disponible ${formatCLP(t.available)}` : `Excedido ${formatCLP(-t.available)}`} />
+        <Stat label="Pagado" value={<span data-testid="budget-paid">{formatCLP(t.paid)}</span>} tone="lime" />
+        <Stat label="Saldo por pagar" value={<span data-testid="budget-pending">{formatCLP(t.pending)}</span>} tone="pink" hint={t.available >= 0 ? `Disponible ${formatCLP(t.available)}` : `Excedido ${formatCLP(-t.available)}`} />
       </div>
 
       {upcoming.length > 0 && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4" role="status">
-          <h2 className="mb-2 font-semibold text-amber-900">⏰ Pagos en los próximos 15 días</h2>
-          <ul className="space-y-1 text-sm">
+        <div className="rounded-3xl bg-ink p-6 text-white" role="status">
+          <h2 className="mb-3 font-display text-xl font-extrabold text-lime">Pagos en los próximos 15 días</h2>
+          <ul className="space-y-2 text-sm">
             {upcoming.map((u) => <li key={u.id} className="flex justify-between"><span>{u.description} · {formatDate(u.dueDate)} {u.overdue && <Badge tone="red">Vencido</Badge>}</span><strong>{formatCLP(u.amountClp)}</strong></li>)}
           </ul>
         </div>
@@ -80,19 +80,19 @@ export default function Budget() {
             <thead><tr><th>Categoría</th><th className="text-right">Estimado</th><th className="text-right">Real</th><th className="text-right">Diferencia</th></tr></thead>
             <tbody>
               {summary.categories.map((c) => (
-                <tr key={c.id} className={canWrite ? 'cursor-pointer hover:bg-stone-50' : ''} onClick={() => canWrite && setCatModal(categories.find((x) => x.id === c.id)!)}>
+                <tr key={c.id} className={canWrite ? 'cursor-pointer hover:bg-brand-50' : ''} onClick={() => canWrite && setCatModal(categories.find((x) => x.id === c.id)!)}>
                   <td className="font-medium">{c.name}</td>
                   <td className="text-right">{formatCLP(c.estimated)}</td>
                   <td className="text-right">{formatCLP(c.committed)}</td>
                   <td className={`text-right ${c.diff < 0 ? 'text-red-700' : 'text-emerald-700'}`}>{formatCLP(c.diff)}</td>
                 </tr>
               ))}
-              {summary.categories.length === 0 && <tr><td colSpan={4} className="text-center text-stone-500">Crea categorías para comparar estimado vs. real.</td></tr>}
+              {summary.categories.length === 0 && <tr><td colSpan={4} className="text-center text-muted">Crea categorías para comparar estimado vs. real.</td></tr>}
             </tbody>
           </table>
         </div>
         <div className="card">
-          <h2 className="mb-2 font-semibold">Por categoría</h2>
+          <h2 className="mb-3 font-display text-xl font-extrabold text-brand-700">Por categoría</h2>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={summary.categories} layout="vertical" margin={{ left: 20 }}>
@@ -101,9 +101,9 @@ export default function Budget() {
                 <YAxis type="category" dataKey="name" width={100} tick={{ fontSize: 11 }} />
                 <Tooltip formatter={(v) => formatCLP(Number(v))} />
                 <Legend />
-                <Bar dataKey="estimated" name="Estimado" fill="#d6d3d1" />
-                <Bar dataKey="committed" name="Real" fill="#be123c" />
-                <Bar dataKey="paid" name="Pagado" fill="#059669" />
+                <Bar dataKey="estimated" name="Estimado" fill="#f1b8ec" radius={[0, 6, 6, 0]} />
+                <Bar dataKey="committed" name="Real" fill="#3b0d55" radius={[0, 6, 6, 0]} />
+                <Bar dataKey="paid" name="Pagado" fill="#cfe015" radius={[0, 6, 6, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -111,23 +111,23 @@ export default function Budget() {
       </div>
 
       <section>
-        <h2 className="mb-3 text-lg font-semibold">Gastos</h2>
-        {expenses.length === 0 ? <EmptyState icon="💰" title="Sin gastos aún" description="Registra cotizaciones y contrataciones. Al marcar un proveedor como contratado se crea un gasto automáticamente." /> : (
+        <h2 className="mb-3 font-display text-2xl font-extrabold text-brand-700">Gastos</h2>
+        {expenses.length === 0 ? <EmptyState icon="money" title="Sin gastos aún" description="Registra cotizaciones y contrataciones. Al marcar un proveedor como contratado se crea un gasto automáticamente." /> : (
           <div className="space-y-3">
             {expenses.map((e) => (
               <div key={e.id} className="card" data-testid="expense-card">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                   <div>
                     <div className="font-medium">{e.description} <Badge tone={e.status === 'paid' ? 'green' : e.status === 'hired' ? 'blue' : 'stone'}>{EXPENSE_STATUS_LABELS[e.status]}</Badge></div>
-                    <div className="text-xs text-stone-500">{catName(e.categoryId)}{e.providerName ? ` · ${e.providerName}` : ''}</div>
+                    <div className="text-xs text-muted">{catName(e.categoryId)}{e.providerName ? ` · ${e.providerName}` : ''}</div>
                   </div>
                   <div className="text-right text-sm">
                     <div className="text-lg font-semibold">{formatCLP(e.totalClp)}</div>
-                    <div className="text-stone-500">Pagado {formatCLP(e.paid)} · Saldo <span className="font-medium text-stone-800">{formatCLP(e.pending)}</span></div>
+                    <div className="text-muted">Pagado {formatCLP(e.paid)} · Saldo <span className="font-medium text-ink">{formatCLP(e.pending)}</span></div>
                   </div>
                 </div>
                 {e.payments.length > 0 && (
-                  <ul className="mt-3 divide-y divide-stone-100 rounded-lg bg-stone-50 px-3 text-sm">
+                  <ul className="mt-3 divide-y divide-brand-700/5 rounded-lg bg-cream px-3 text-sm">
                     {e.payments.map((p) => (
                       <li key={p.id} className="flex items-center justify-between gap-2 py-2">
                         <span>{formatDate(p.dueDate)} · {formatCLP(p.amountClp)} {p.paidAt ? <Badge tone="green">Pagado</Badge> : <Badge tone="amber">Pendiente</Badge>}</span>
@@ -141,7 +141,7 @@ export default function Budget() {
                 )}
                 {canWrite && (
                   <div className="mt-3 flex gap-2">
-                    <button className="btn-secondary btn-sm" onClick={() => setPayModal(e)} disabled={!has('feature_budget_full')} title={has('feature_budget_full') ? '' : 'Abonos con vencimiento: Pro'}>+ Abono {has('feature_budget_full') ? '' : '🔒'}</button>
+                    <button className="btn-secondary btn-sm" onClick={() => setPayModal(e)} disabled={!has('feature_budget_full')} title={has('feature_budget_full') ? '' : 'Abonos con vencimiento: Pro'}>+ Abono {has('feature_budget_full') ? '' : '(Pro)'}</button>
                     <button className="btn-ghost btn-sm" onClick={() => setExpenseModal(e)}>Editar</button>
                   </div>
                 )}
@@ -213,7 +213,7 @@ function PaymentModal({ expense, onClose, onSaved }: { expense: Expense; onClose
   return (
     <Modal open onClose={onClose} title={`Abono · ${expense.description}`} footer={<><button className="btn-secondary" onClick={onClose}>Cancelar</button><button className="btn-primary" form="pay-form" disabled={save.isPending}>Guardar abono</button></>}>
       <form id="pay-form" className="space-y-3" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
-        <p className="text-sm text-stone-500">Sin programar: {formatCLP(expense.unscheduled)}</p>
+        <p className="text-sm text-muted">Sin programar: {formatCLP(expense.unscheduled)}</p>
         <Field label="Monto (CLP)"><MoneyInput required value={f.amountClp} onChange={(n) => setF({ ...f, amountClp: n })} aria-label="Monto (CLP)" /></Field>
         <Field label="Vencimiento"><input className="input" type="date" required value={f.dueDate} onChange={(e) => setF({ ...f, dueDate: e.target.value })} /></Field>
         <Field label="Medio de pago"><input className="input" value={f.method} onChange={(e) => setF({ ...f, method: e.target.value })} /></Field>

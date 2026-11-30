@@ -150,7 +150,7 @@ function TablesInner() {
       />
       <ErrorText error={err} />
       {warnings.length > 0 && (
-        <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" role="status">
+        <div className="mb-4 rounded-3xl bg-pink p-5 text-sm text-brand-700" role="status">
           <strong>Advertencias:</strong>
           <ul className="list-disc pl-5">{warnings.map((w) => <li key={w.ruleId}>{w.message}</li>)}</ul>
         </div>
@@ -158,16 +158,16 @@ function TablesInner() {
       <DndContext sensors={sensors} onDragEnd={onDragEnd}>
         <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
           <aside className="card max-h-[75vh] overflow-y-auto p-3">
-            <h2 className="mb-2 text-sm font-semibold">Sin mesa ({guests.filter((g) => !g.tableId).length})</h2>
+            <h2 className="mb-2 font-display text-lg font-extrabold text-brand-700">Sin mesa ({guests.filter((g) => !g.tableId).length})</h2>
             <input className="input mb-2 py-1.5" placeholder="Buscar…" value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Buscar invitado" />
             <Unassigned>
               {unassigned.map((g) => <GuestAssignRow key={g.id} guest={g} tables={tables} occupancy={occupancy} onAssign={(guestId, tableId) => assign.mutate({ guestId, tableId })} warn={warnIds.has(g.id)} />)}
-              {unassigned.length === 0 && <li className="py-4 text-center text-xs text-stone-500">Todos los confirmados tienen mesa 🎉</li>}
+              {unassigned.length === 0 && <li className="py-4 text-center text-xs text-muted">Todos los confirmados tienen mesa</li>}
             </Unassigned>
             {sel && (
-              <div className="mt-4 border-t border-stone-200 pt-3">
+              <div className="mt-4 border-t border-brand-700/10 pt-3">
                 <div className="mb-2 flex items-center justify-between">
-                  <h2 className="text-sm font-semibold">{sel.name}</h2>
+                  <h2 className="font-display text-lg font-extrabold text-brand-700">{sel.name}</h2>
                   <Badge tone={(occupancy[sel.id] ?? 0) >= sel.capacity ? 'red' : 'green'}>{occupancy[sel.id] ?? 0}/{sel.capacity}</Badge>
                 </div>
                 {canWrite && (
@@ -186,7 +186,7 @@ function TablesInner() {
             )}
           </aside>
           <div className="card overflow-auto p-0">
-            {tables.length === 0 ? <div className="p-6"><EmptyState icon="🪑" title="Aún no hay mesas" description="Crea mesas redondas o rectangulares y arrástralas en el plano." /></div> : (
+            {tables.length === 0 ? <div className="p-6"><EmptyState icon="table" title="Aún no hay mesas" description="Crea mesas redondas o rectangulares y arrástralas en el plano." /></div> : (
               <div ref={planRef} className="relative bg-[radial-gradient(circle,#e7e5e4_1px,transparent_1px)] [background-size:20px_20px]" style={{ width: CANVAS_W, height: CANVAS_H }} aria-label="Plano de mesas">
                 {tables.map((t) => <TableNode key={t.id} table={t} seated={guests.filter((g) => g.tableId === t.id)} selected={selected === t.id} onSelect={() => setSelected(t.id)} warnIds={warnIds} />)}
               </div>
@@ -199,8 +199,8 @@ function TablesInner() {
       <Modal open={listOpen} onClose={() => setListOpen(false)} title="Lista por mesa" wide footer={<button className="btn-primary" onClick={() => window.print()}>Imprimir</button>}>
         <div className="grid gap-3 sm:grid-cols-2">
           {tables.map((t) => (
-            <div key={t.id} className="rounded-lg border border-stone-200 p-3">
-              <div className="font-semibold">{t.name} <span className="text-sm font-normal text-stone-500">({occupancy[t.id] ?? 0}/{t.capacity})</span></div>
+            <div key={t.id} className="rounded-lg border border-brand-700/10 p-3">
+              <div className="font-semibold">{t.name} <span className="text-sm font-normal text-muted">({occupancy[t.id] ?? 0}/{t.capacity})</span></div>
               <ol className="mt-1 list-decimal pl-5 text-sm">{guests.filter((g) => g.tableId === t.id).map((g) => <li key={g.id}>{g.fullName}{g.diet ? ` · ${g.diet}` : ''}</li>)}</ol>
             </div>
           ))}
@@ -242,15 +242,15 @@ function RulesModal({ data, onClose, onChange }: { data: Data; onClose: () => vo
   const name = (id: string) => data.guests.find((g) => g.id === id)?.fullName ?? '—';
   return (
     <Modal open onClose={onClose} title="Reglas de mesas" footer={<button className="btn-secondary" onClick={onClose}>Cerrar</button>}>
-      <p className="mb-3 text-sm text-stone-500">Las reglas generan advertencias, no bloquean la asignación.</p>
-      <ul className="mb-4 divide-y divide-stone-100 text-sm">
+      <p className="mb-3 text-sm text-muted">Las reglas generan advertencias, no bloquean la asignación.</p>
+      <ul className="mb-4 divide-y divide-brand-700/5 text-sm">
         {data.rules.map((r) => (
           <li key={r.id} className="flex items-center justify-between py-2">
-            <span>{name(r.guestAId)} {r.rule === 'together' ? '🤝 junto a' : '↔️ separado de'} {name(r.guestBId)}</span>
+            <span>{name(r.guestAId)} {r.rule === 'together' ? 'junto a' : 'separado de'} {name(r.guestBId)}</span>
             <button className="btn-ghost btn-sm" onClick={() => del.mutate(r.id)}>Eliminar</button>
           </li>
         ))}
-        {data.rules.length === 0 && <li className="py-2 text-stone-500">Sin reglas.</li>}
+        {data.rules.length === 0 && <li className="py-2 text-muted">Sin reglas.</li>}
       </ul>
       <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); add.mutate(); }}>
         <select className="input" value={f.guestAId} onChange={(e) => setF({ ...f, guestAId: e.target.value })} required aria-label="Invitado A">

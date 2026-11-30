@@ -56,10 +56,10 @@ function Overview() {
     <div>
       <PageHeader title="Resumen" />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-        <Stat label="Usuarios" value={q.data.users} />
-        <Stat label="Eventos" value={q.data.events} />
-        <Stat label="Invitados" value={q.data.guests} />
-        <Stat label="Proveedores" value={q.data.providers} hint={`${q.data.pendingProviders} pendientes de aprobación`} tone={q.data.pendingProviders ? 'amber' : 'stone'} />
+        <Stat label="Usuarios" value={q.data.users} tone="brand" />
+        <Stat label="Eventos" value={q.data.events} tone="lime" />
+        <Stat label="Invitados" value={q.data.guests} tone="pink" />
+        <Stat label="Proveedores" value={q.data.providers} hint={`${q.data.pendingProviders} pendientes de aprobación`} tone={q.data.pendingProviders ? 'amber' : 'dark'} />
         <Stat label="Leads" value={q.data.leads} />
       </div>
     </div>
@@ -82,9 +82,9 @@ function Plans() {
         <table className="table-base min-w-[720px]">
           <thead><tr><th>Límite</th>{q.data.plans.map((p) => <th key={p.id} className="text-center">{p.name} <span className="font-normal normal-case">({p.code})</span></th>)}</tr></thead>
           <tbody>
-            <tr><td className="font-medium">Precio</td>{q.data.plans.map((p) => <td key={p.id} className="text-center">{formatCLP(p.priceClp)} <span className="text-xs text-stone-500">{p.billing === 'monthly' ? '/mes' : p.billing === 'one_time' ? 'único' : ''}</span></td>)}</tr>
+            <tr><td className="font-medium">Precio</td>{q.data.plans.map((p) => <td key={p.id} className="text-center">{formatCLP(p.priceClp)} <span className="text-xs text-muted">{p.billing === 'monthly' ? '/mes' : p.billing === 'one_time' ? 'único' : ''}</span></td>)}</tr>
             {q.data.limitKeys.map((k) => (
-              <tr key={k}><td>{LIMIT_LABELS[k]} <code className="text-xs text-stone-400">{k}</code></td>{q.data.plans.map((p) => <td key={p.id} className="text-center" data-testid={`limit-${p.code}-${k}`}>{p.limits[k] ?? '—'}</td>)}</tr>
+              <tr key={k}><td>{LIMIT_LABELS[k]} <code className="text-xs text-brand-700/50">{k}</code></td>{q.data.plans.map((p) => <td key={p.id} className="text-center" data-testid={`limit-${p.code}-${k}`}>{p.limits[k] ?? '—'}</td>)}</tr>
             ))}
             <tr><td></td>{q.data.plans.map((p) => <td key={p.id} className="text-center"><button className="btn-secondary btn-sm" onClick={() => setEdit(p)}>Editar {p.name}</button></td>)}</tr>
           </tbody>
@@ -156,7 +156,7 @@ function Templates() {
         {q.data.templates.map((t) => (
           <div key={t.id} className="card">
             <div className="mb-3 h-20 rounded-lg" style={{ background: `linear-gradient(135deg, ${t.config.background}, ${t.config.accentColor})`, border: `3px solid ${t.config.primaryColor}` }} />
-            <div className="font-semibold">{t.name} <span className="text-xs text-stone-500">({t.eventType})</span></div>
+            <div className="font-semibold">{t.name} <span className="text-xs text-muted">({t.eventType})</span></div>
             <div className="mt-3 flex flex-col gap-1 text-sm">
               <label className="flex items-center gap-2"><input type="checkbox" checked={t.active} onChange={(e) => upd.mutate({ id: t.id, active: e.target.checked })} /> Activa</label>
               <label className="flex items-center gap-2"><input type="checkbox" checked={t.isPremium} onChange={(e) => upd.mutate({ id: t.id, isPremium: e.target.checked })} /> Premium (solo Pro)</label>
@@ -247,7 +247,7 @@ function Agreements() {
             {q.data.agreements.map((a) => (
               <tr key={a.id}>
                 <td className="font-medium">{a.providerName}</td>
-                <td>{a.title}<div className="text-xs text-stone-500">{a.code}</div></td>
+                <td>{a.title}<div className="text-xs text-muted">{a.code}</div></td>
                 <td>{a.discountType === 'percent' ? `${a.discountValue}%` : formatCLP(a.discountValue)}</td>
                 <td>{a.feeType === 'percent' ? `${a.feeValue}%` : a.feeType === 'fixed' ? formatCLP(a.feeValue) : `${formatCLP(a.feeValue)}/lead`}</td>
                 <td className="whitespace-nowrap text-xs">{formatDate(a.validFrom, { dateStyle: 'short' })} – {formatDate(a.validTo, { dateStyle: 'short' })}</td>
@@ -323,7 +323,7 @@ function Users() {
             <tbody>
               {list.data?.users.map((u) => (
                 <tr key={u.id}>
-                  <td><div className="font-medium">{u.name}</div><div className="text-xs text-stone-500">{u.email}</div></td>
+                  <td><div className="font-medium">{u.name}</div><div className="text-xs text-muted">{u.email}</div></td>
                   <td><select className="input w-36 py-1" value={u.role} onChange={(e) => upd.mutate({ id: u.id, role: e.target.value })} aria-label={`Rol de ${u.email}`}><option value="organizer">Organizador</option><option value="provider">Proveedor</option><option value="admin">Admin</option></select></td>
                   <td>{u.events}</td>
                   <td className="text-xs">{formatDate(u.createdAt, { dateStyle: 'medium' })}</td>
@@ -360,7 +360,7 @@ function Events() {
             <tbody>
               {list.data?.events.map((e) => (
                 <tr key={e.id}>
-                  <td><a className="font-medium hover:underline" href={`/i/${e.slug}`} target="_blank" rel="noreferrer">{e.title}</a><div className="text-xs text-stone-500">{EVENT_TYPE_LABELS[e.type]} · {e.status}</div></td>
+                  <td><a className="font-medium hover:underline" href={`/i/${e.slug}`} target="_blank" rel="noreferrer">{e.title}</a><div className="text-xs text-muted">{EVENT_TYPE_LABELS[e.type]} · {e.status}</div></td>
                   <td className="text-xs">{e.ownerEmail}</td>
                   <td className="text-xs">{formatDate(e.date, { dateStyle: 'medium' })}</td>
                   <td>{e.guests}</td>
@@ -394,10 +394,10 @@ function Finance() {
     <div className="space-y-6">
       <PageHeader title="Finanzas (demo)" subtitle="Montos simulados: no hay dinero real." />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-        <Stat label="Compras Pro" value={formatCLP(t.purchasesClp)} />
-        <Stat label="Suscripciones activas" value={t.activeSubscriptions} />
-        <Stat label="Comisiones de regalos" value={formatCLP(t.giftsFeesClp)} tone="green" hint={`Bruto ${formatCLP(t.giftsGrossClp)} · neto a novios ${formatCLP(t.giftsNetClp)}`} />
-        <Stat label="Fees por lead (devengados)" value={formatCLP(t.leadFeesClp)} tone="brand" />
+        <Stat label="Compras Pro" value={formatCLP(t.purchasesClp)} tone="brand" />
+        <Stat label="Suscripciones activas" value={t.activeSubscriptions} tone="pink" />
+        <Stat label="Comisiones de regalos" value={formatCLP(t.giftsFeesClp)} tone="lime" hint={`Bruto ${formatCLP(t.giftsGrossClp)} · neto a novios ${formatCLP(t.giftsNetClp)}`} />
+        <Stat label="Fees por lead (devengados)" value={formatCLP(t.leadFeesClp)} tone="dark" />
       </div>
       <section className="card overflow-x-auto p-0">
         <h2 className="px-4 pt-4 font-semibold">Leads por proveedor</h2>
@@ -472,7 +472,7 @@ function Audit() {
             <thead><tr><th>Fecha</th><th>Actor</th><th>Acción</th><th>Entidad</th><th>Detalle</th></tr></thead>
             <tbody>{q.data?.entries.map((e) => (
               <tr key={e.id}><td className="whitespace-nowrap text-xs">{formatDateTime(e.createdAt)}</td><td className="text-xs">{e.actorEmail ?? 'sistema'}</td><td><code className="text-xs">{e.action}</code></td><td className="text-xs">{e.entity}</td>
-                <td><pre className="max-w-md overflow-x-auto whitespace-pre-wrap text-[11px] text-stone-500">{JSON.stringify(e.payload)}</pre></td></tr>
+                <td><pre className="max-w-md overflow-x-auto whitespace-pre-wrap text-[11px] text-muted">{JSON.stringify(e.payload)}</pre></td></tr>
             ))}</tbody>
           </table>
         </div>

@@ -20,14 +20,15 @@ export default function Directory() {
   const [quote, setQuote] = useState<Provider | null>(null);
   const [sent, setSent] = useState(false);
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-cream">
       <PublicHeader />
-      <main className="mx-auto max-w-6xl px-4 pb-16">
-        <h1 className="font-display text-3xl sm:text-4xl">Red de proveedores con convenio</h1>
-        <p className="mb-6 mt-2 max-w-2xl text-stone-600">Proveedores curados con descuentos exclusivos para quienes organizan con Party Pass.</p>
+      <main className="mx-auto max-w-6xl px-4 pb-16 pt-12 sm:px-6">
+        <p className="eyebrow">PARTY BENEFITS</p>
+        <h1 className="font-display-tight mt-4 text-5xl text-brand-700 sm:text-7xl">Proveedores con beneficios</h1>
+        <p className="mb-8 mt-4 max-w-2xl text-lg text-muted">Proveedores curados con descuentos exclusivos para quienes organizan con Party Pass.</p>
         {sent && <p className="mb-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800" role="status">¡Solicitud enviada! El proveedor te contactará pronto.</p>}
         <Filters value={f} onChange={setF} facets={q.data?.facets} />
-        {q.isLoading ? <SkeletonRows /> : q.data?.providers.length === 0 ? <EmptyState icon="🔎" title="Sin resultados" description="Prueba con otra categoría o región." /> : (
+        {q.isLoading ? <SkeletonRows /> : q.data?.providers.length === 0 ? <EmptyState icon="search" title="Sin resultados" description="Prueba con otra categoría o región." /> : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {q.data?.providers.map((p) => (
               <ProviderCard key={p.id} p={p} href={`/proveedores/${p.slug}`} actions={<>

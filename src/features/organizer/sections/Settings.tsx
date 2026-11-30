@@ -39,7 +39,7 @@ export default function Settings() {
           <Field label="Latitud (opcional)" hint="Para el link exacto del mapa"><input className="input" inputMode="decimal" value={f.lat} onChange={(e) => setF({ ...f, lat: e.target.value })} /></Field>
           <Field label="Longitud (opcional)"><input className="input" inputMode="decimal" value={f.lng} onChange={(e) => setF({ ...f, lng: e.target.value })} /></Field>
         </div>
-        <p className="text-xs text-stone-500">Link público: /i/{data.event.slug}</p>
+        <p className="text-xs text-muted">Link público: /i/{data.event.slug}</p>
         <ErrorText error={save.error} />
         <div className="flex justify-end"><button className="btn-primary" disabled={save.isPending || data.role === 'viewer'}>{saved ? 'Guardado ✓' : 'Guardar'}</button></div>
       </form>
@@ -53,7 +53,7 @@ export default function Settings() {
               : <button className="btn-secondary" onClick={() => archive.mutate('active')}>Reactivar evento</button>}
             <button className="btn-danger" onClick={() => confirm('Se eliminará el evento con todos sus invitados, gastos y regalos. ¿Continuar?') && del.mutate()}>Eliminar evento</button>
           </div>
-          <p className="text-xs text-stone-500">Archivar libera el cupo de eventos activos de tu plan y desactiva la invitación pública.</p>
+          <p className="text-xs text-muted">Archivar libera el cupo de eventos activos de tu plan y desactiva la invitación pública.</p>
         </div>
       )}
     </div>

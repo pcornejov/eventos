@@ -42,7 +42,7 @@ export default function Register() {
         </Field>
         <ErrorText error={error} />
         <button className="btn-primary w-full" disabled={busy}>{busy ? 'Creando…' : 'Crear cuenta'}</button>
-        <p className="text-center text-sm text-stone-500">¿Ya tienes cuenta? <Link className="text-brand-700 underline" to="/login">Inicia sesión</Link></p>
+        <p className="text-center text-sm text-muted">¿Ya tienes cuenta? <Link className="text-brand-700 underline" to="/login">Inicia sesión</Link></p>
       </form>
     </AuthCard>
   );

@@ -17,14 +17,14 @@ export function GuestAssignRow({ guest, tables, occupancy, onAssign, warn }: {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: `guest:${guest.id}`, data: { type: 'guest', guestId: guest.id } });
   const style = transform ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`, zIndex: 50 } : undefined;
   return (
-    <li ref={setNodeRef} style={style} className={`flex items-center gap-2 rounded-lg border bg-white px-2 py-1.5 text-sm shadow-sm ${isDragging ? 'opacity-70 ring-2 ring-brand-300' : ''} ${warn ? 'border-amber-400' : 'border-stone-200'}`} data-testid={`guest-row-${guest.id}`}>
-      <button type="button" className="cursor-grab touch-none text-stone-400" aria-label={`Arrastrar a ${guest.fullName}`} {...listeners} {...attributes}>⠿</button>
+    <li ref={setNodeRef} style={style} className={`flex items-center gap-2 rounded-2xl border-2 bg-white px-2.5 py-2 text-sm shadow-sm ${isDragging ? 'opacity-70 ring-2 ring-lime' : ''} ${warn ? 'border-coral' : 'border-brand-700/10'}`} data-testid={`guest-row-${guest.id}`}>
+      <button type="button" className="cursor-grab touch-none text-brand-700/50" aria-label={`Arrastrar a ${guest.fullName}`} {...listeners} {...attributes}>⠿</button>
       <div className="min-w-0 flex-1">
-        <div className="truncate font-medium">{guest.fullName}{guest.isChild ? ' 👶' : ''}</div>
-        {(guest.groupName || guest.diet) && <div className="truncate text-xs text-stone-500">{[guest.groupName, guest.diet].filter(Boolean).join(' · ')}</div>}
+        <div className="truncate font-medium">{guest.fullName}{guest.isChild ? ' (niño/a)' : ''}</div>
+        {(guest.groupName || guest.diet) && <div className="truncate text-xs text-muted">{[guest.groupName, guest.diet].filter(Boolean).join(' · ')}</div>}
       </div>
       <select
-        className="w-28 rounded border border-stone-200 bg-white px-1 py-0.5 text-xs"
+        className="w-28 rounded border border-brand-700/10 bg-white px-1 py-0.5 text-xs"
         aria-label={`Mesa de ${guest.fullName}`}
         value={guest.tableId ?? ''}
         onChange={(e) => onAssign(guest.id, e.target.value || null)}

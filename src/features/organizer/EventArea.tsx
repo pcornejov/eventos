@@ -42,7 +42,7 @@ function Inner() {
   ];
   const code = data.entitlements.plan.code;
   return (
-    <Shell title={data.event.title} nav={nav} header={<Badge tone={code === 'free' ? 'stone' : 'green'}>{data.entitlements.plan.name}</Badge>}>
+    <Shell title={data.event.title} nav={nav} header={<Badge tone={code === 'free' ? 'stone' : 'brand'}>{data.entitlements.plan.name}</Badge>}>
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route index element={<Summary />} />

@@ -74,7 +74,7 @@ export default function Summary() {
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="card">
           <h2 className="mb-3 font-display text-xl font-extrabold text-brand-700">Estado de confirmaciones</h2>
-          {pie.length === 0 ? <p className="text-sm text-stone-500">Aún no hay invitados.</p> : (
+          {pie.length === 0 ? <p className="text-sm text-muted">Aún no hay invitados.</p> : (
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -90,7 +90,7 @@ export default function Summary() {
         </div>
         <div className="card">
           <h2 className="mb-3 font-display text-xl font-extrabold text-brand-700">Presupuesto por categoría</h2>
-          {s.budget.categories.length === 0 ? <p className="text-sm text-stone-500">Crea categorías en <Link className="text-brand-700 underline" to={`${base}/presupuesto`}>Presupuesto</Link>.</p> : (
+          {s.budget.categories.length === 0 ? <p className="text-sm text-muted">Crea categorías en <Link className="text-brand-700 underline" to={`${base}/presupuesto`}>Presupuesto</Link>.</p> : (
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={s.budget.categories} margin={{ left: 10 }}>
@@ -110,11 +110,11 @@ export default function Summary() {
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="card">
           <div className="mb-2 flex items-center justify-between"><h2 className="font-display text-xl font-extrabold text-brand-700">Pagos próximos</h2><Link className="text-sm text-brand-700" to={`${base}/presupuesto`}>Ver todo</Link></div>
-          {s.upcoming.length === 0 ? <p className="text-sm text-stone-500">No tienes abonos por vencer en los próximos 15 días. 🎉</p> : (
-            <ul className="divide-y divide-stone-100">
+          {s.upcoming.length === 0 ? <p className="text-sm text-muted">No tienes abonos por vencer en los próximos 15 días.</p> : (
+            <ul className="divide-y divide-brand-700/5">
               {s.upcoming.map((u) => (
                 <li key={u.id} className="flex items-center justify-between py-2 text-sm">
-                  <div><div className="font-medium">{u.description}</div><div className="text-xs text-stone-500">{u.providerName ?? 'Sin proveedor'} · {formatDate(u.dueDate)}</div></div>
+                  <div><div className="font-medium">{u.description}</div><div className="text-xs text-muted">{u.providerName ?? 'Sin proveedor'} · {formatDate(u.dueDate)}</div></div>
                   <div className="text-right"><div className="font-semibold">{formatCLP(u.amountClp)}</div>{u.overdue && <Badge tone="red">Vencido</Badge>}</div>
                 </li>
               ))}
@@ -126,7 +126,7 @@ export default function Summary() {
           <div className="mb-3 h-2.5 overflow-hidden rounded-full bg-brand-700/10"><div className="h-full bg-lime" style={{ width: `${s.checklist.total ? Math.round((s.checklist.done / s.checklist.total) * 100) : 0}%` }} /></div>
           {s.checklist.overdue > 0 && <p className="mb-2 text-sm text-red-700">{s.checklist.overdue} tareas atrasadas</p>}
           <ul className="space-y-1 text-sm">
-            {s.checklist.next.map((t) => <li key={t.id} className="flex justify-between"><span>{t.title}</span><span className="text-stone-500">{formatDate(t.dueDate, { dateStyle: 'medium' })}</span></li>)}
+            {s.checklist.next.map((t) => <li key={t.id} className="flex justify-between"><span>{t.title}</span><span className="text-muted">{formatDate(t.dueDate, { dateStyle: 'medium' })}</span></li>)}
           </ul>
         </div>
       </div>

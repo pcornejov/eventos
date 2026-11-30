@@ -30,15 +30,15 @@ export default function Providers() {
       <PageHeader title="Proveedores" subtitle="Red curada con convenios y descuentos exclusivos." />
       {notice && <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800" role="status">{notice}</p>}
       <section>
-        <h2 className="mb-3 text-lg font-semibold">Mis cotizaciones</h2>
-        {mine.isLoading ? <SkeletonRows rows={2} /> : mine.data?.leads.length === 0 ? <EmptyState icon="🤝" title="Aún no pides cotizaciones" description="Explora la red y solicita cotizaciones: el proveedor recibe tu mensaje con el convenio aplicado." /> : (
+        <h2 className="mb-3 font-display text-2xl font-extrabold text-brand-700">Mis cotizaciones</h2>
+        {mine.isLoading ? <SkeletonRows rows={2} /> : mine.data?.leads.length === 0 ? <EmptyState icon="handshake" title="Aún no pides cotizaciones" description="Explora la red y solicita cotizaciones: el proveedor recibe tu mensaje con el convenio aplicado." /> : (
           <ul className="space-y-2">
             {mine.data?.leads.map((l) => (
               <li key={l.id} className="card flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <Link className="font-medium hover:underline" to={`/proveedores/${l.providerSlug}`}>{l.providerName}</Link> <Badge tone={l.status === 'won' ? 'green' : l.status === 'lost' ? 'red' : l.status === 'contacted' ? 'blue' : 'amber'}>{LEAD_STATUS_LABELS[l.status]}</Badge>
-                  <div className="text-xs text-stone-500">{l.category} · {formatDate(l.createdAt)}{l.agreementTitle ? ` · Convenio: ${l.agreementTitle}${l.agreementCode ? ` (${l.agreementCode})` : ''}` : ''}</div>
-                  <p className="mt-1 text-sm text-stone-600">“{l.message}”</p>
+                  <div className="text-xs text-muted">{l.category} · {formatDate(l.createdAt)}{l.agreementTitle ? ` · Convenio: ${l.agreementTitle}${l.agreementCode ? ` (${l.agreementCode})` : ''}` : ''}</div>
+                  <p className="mt-1 text-sm text-muted">“{l.message}”</p>
                 </div>
                 {canWrite && (hiredIds.has(l.providerId) ? <Badge tone="green">Contratado ✓</Badge> : <button className="btn-primary btn-sm shrink-0" onClick={() => setHire({ id: l.providerId, name: l.providerName })}>Marcar contratado</button>)}
               </li>
@@ -47,7 +47,7 @@ export default function Providers() {
         )}
       </section>
       <section>
-        <h2 className="mb-3 text-lg font-semibold">Explorar la red</h2>
+        <h2 className="mb-3 font-display text-2xl font-extrabold text-brand-700">Explorar la red</h2>
         <Filters value={f} onChange={setF} facets={dir.data?.facets} />
         {dir.isLoading ? <SkeletonRows /> : (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -74,10 +74,10 @@ function HireModal({ provider, onClose, onDone }: { provider: { id: string; name
   return (
     <Modal open onClose={onClose} title={`Contratar ${provider.name}`} footer={<><button className="btn-secondary" onClick={onClose}>Cancelar</button><button className="btn-primary" form="hire-form" disabled={m.isPending}>Crear gasto</button></>}>
       <form id="hire-form" className="space-y-3" onSubmit={(e) => { e.preventDefault(); m.mutate(); }}>
-        <p className="text-sm text-stone-500">Se creará un gasto “Contratado” vinculado a este proveedor. Luego puedes agregar abonos en Presupuesto.</p>
+        <p className="text-sm text-muted">Se creará un gasto “Contratado” vinculado a este proveedor. Luego puedes agregar abonos en Presupuesto.</p>
         <Field label="Descripción"><input className="input" value={desc} onChange={(e) => setDesc(e.target.value)} /></Field>
         <Field label="Monto total acordado (CLP)"><MoneyInput required value={total} onChange={setTotal} aria-label="Monto total acordado (CLP)" /></Field>
-        {provider.priceFromClp ? <p className="text-xs text-stone-500">Precio referencial desde {formatCLP(provider.priceFromClp)}</p> : null}
+        {provider.priceFromClp ? <p className="text-xs text-muted">Precio referencial desde {formatCLP(provider.priceFromClp)}</p> : null}
         <ErrorText error={m.error} />
       </form>
     </Modal>

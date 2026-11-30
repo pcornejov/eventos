@@ -5,6 +5,7 @@ import { api, ApiError } from '../../lib/api';
 import { Badge, ErrorText, PageLoader } from '../../components/ui';
 import { formatDateTime } from '../../lib/format';
 import { QrCode } from './QrCode';
+import { Icon } from '../../components/brand/Icon';
 import { LockedCard } from './FeatureGate';
 
 interface Overview { event: { id: string; title: string; slug: string; date: string }; stats: { confirmed: number; arrived: number; total: number }; recent: { id: string; fullName: string; checkedInAt: string; groupName: string | null }[]; groups: { id: string; name: string; token: string; maxSeats: number }[] }
@@ -92,8 +93,8 @@ export default function Checkin() {
   const s = ov.data.stats;
   const origin = location.origin;
   return (
-    <div className="min-h-screen bg-stone-100">
-      <header className="no-print sticky top-0 z-10 flex items-center justify-between bg-stone-900 px-4 py-3 text-white">
+    <div className="min-h-screen bg-cream">
+      <header className="no-print sticky top-0 z-10 flex items-center justify-between bg-ink px-4 py-3 text-white">
         <Link to={`/app/e/${eventId}`} className="text-sm opacity-80">← Panel</Link>
         <div className="truncate px-2 text-sm font-semibold">{ov.data.event.title}</div>
         <div className="text-sm font-semibold" data-testid="arrivals">{s.arrived}/{s.confirmed}</div>
@@ -105,11 +106,11 @@ export default function Checkin() {
       {tab === 'scan' ? (
         <main className="mx-auto max-w-lg space-y-4 p-4">
           <div className="grid grid-cols-3 gap-2 text-center">
-            <div className="rounded-xl bg-white p-3"><div className="text-2xl font-semibold text-emerald-700">{s.arrived}</div><div className="text-xs text-stone-500">Llegaron</div></div>
-            <div className="rounded-xl bg-white p-3"><div className="text-2xl font-semibold">{Math.max(0, s.confirmed - s.arrived)}</div><div className="text-xs text-stone-500">Por llegar</div></div>
-            <div className="rounded-xl bg-white p-3"><div className="text-2xl font-semibold text-stone-500">{s.confirmed}</div><div className="text-xs text-stone-500">Confirmados</div></div>
+            <div className="rounded-3xl bg-lime p-4 text-brand-700"><div className="font-display text-4xl font-extrabold">{s.arrived}</div><div className="text-xs font-semibold">Llegaron</div></div>
+            <div className="rounded-3xl bg-white p-4"><div className="font-display text-4xl font-extrabold text-brand-700">{Math.max(0, s.confirmed - s.arrived)}</div><div className="text-xs text-muted">Por llegar</div></div>
+            <div className="rounded-3xl bg-brand-700 p-4 text-white"><div className="font-display text-4xl font-extrabold text-lime">{s.confirmed}</div><div className="text-xs text-muted">Confirmados</div></div>
           </div>
-          {camera ? <Scanner onCode={lookup} /> : <button className="btn-primary w-full py-4 text-base" onClick={() => setCamera(true)}>📷 Abrir cámara</button>}
+          {camera ? <Scanner onCode={lookup} /> : <button className="btn-primary w-full py-5 text-lg" onClick={() => setCamera(true)}><Icon name="camera" /> Abrir cámara</button>}
           <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (code.trim()) lookup(code.trim()); }}>
             <input className="input" placeholder="Código o link de la invitación" value={code} onChange={(e) => setCode(e.target.value)} aria-label="Código de invitación" />
             <button className="btn-secondary">Buscar</button>
@@ -117,35 +118,35 @@ export default function Checkin() {
           <ErrorText error={lookupErr} />
           {found && (
             <section className="rounded-2xl bg-white p-4 shadow" aria-live="polite" data-testid="checkin-group">
-              <div className="mb-2 flex items-center justify-between"><h2 className="text-lg font-semibold">{found.group.name}</h2><span className="text-sm text-stone-500">{found.guests.filter((g) => g.checkedInAt).length}/{found.guests.length}</span></div>
-              <ul className="divide-y divide-stone-100">
+              <div className="mb-2 flex items-center justify-between"><h2 className="font-display text-2xl font-extrabold text-brand-700">{found.group.name}</h2><span className="text-sm text-muted">{found.guests.filter((g) => g.checkedInAt).length}/{found.guests.length}</span></div>
+              <ul className="divide-y divide-brand-700/5">
                 {found.guests.map((g) => (
                   <li key={g.id} className="flex items-center justify-between py-2">
                     <span>{g.fullName} {g.rsvpStatus !== 'yes' && <Badge tone="amber">{g.rsvpStatus === 'no' ? 'Dijo que no' : 'Sin confirmar'}</Badge>}</span>
-                    <button className={g.checkedInAt ? 'btn-secondary btn-sm' : 'btn btn-sm bg-emerald-600 text-white'} onClick={() => mark.mutate({ guestIds: [g.id], arrived: !g.checkedInAt })}>{g.checkedInAt ? 'Deshacer' : 'Llegó'}</button>
+                    <button className={g.checkedInAt ? 'btn-secondary btn-sm' : 'btn-lime btn-sm'} onClick={() => mark.mutate({ guestIds: [g.id], arrived: !g.checkedInAt })}>{g.checkedInAt ? 'Deshacer' : 'Llegó'}</button>
                   </li>
                 ))}
               </ul>
               {found.guests.some((g) => !g.checkedInAt) && (
-                <button className="btn mt-3 w-full bg-emerald-600 py-3 text-white" onClick={() => mark.mutate({ guestIds: found.guests.filter((g) => !g.checkedInAt).map((g) => g.id), arrived: true })}>Marcar llegada de todo el grupo</button>
+                <button className="btn-lime mt-3 w-full py-3.5" onClick={() => mark.mutate({ guestIds: found.guests.filter((g) => !g.checkedInAt).map((g) => g.id), arrived: true })}>Marcar llegada de todo el grupo</button>
               )}
             </section>
           )}
           <div className="rounded-2xl bg-white p-4">
             <input className="input" placeholder="Buscar invitado por nombre…" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Buscar invitado por nombre" />
-            <ul className="mt-2 divide-y divide-stone-100">
+            <ul className="mt-2 divide-y divide-brand-700/5">
               {results.data?.guests.map((g) => (
                 <li key={g.id} className="flex items-center justify-between py-2 text-sm">
-                  <span>{g.fullName}<span className="block text-xs text-stone-500">{g.groupName}</span></span>
-                  <button className={g.checkedInAt ? 'btn-secondary btn-sm' : 'btn btn-sm bg-emerald-600 text-white'} onClick={() => mark.mutate({ guestIds: [g.id], arrived: !g.checkedInAt })}>{g.checkedInAt ? 'Deshacer' : 'Llegó'}</button>
+                  <span>{g.fullName}<span className="block text-xs text-muted">{g.groupName}</span></span>
+                  <button className={g.checkedInAt ? 'btn-secondary btn-sm' : 'btn-lime btn-sm'} onClick={() => mark.mutate({ guestIds: [g.id], arrived: !g.checkedInAt })}>{g.checkedInAt ? 'Deshacer' : 'Llegó'}</button>
                 </li>
               ))}
             </ul>
           </div>
           {ov.data.recent.length > 0 && (
             <div className="rounded-2xl bg-white p-4">
-              <h2 className="mb-2 text-sm font-semibold">Últimas llegadas</h2>
-              <ul className="space-y-1 text-sm">{ov.data.recent.map((r) => <li key={r.id} className="flex justify-between"><span>{r.fullName}</span><span className="text-xs text-stone-500">{formatDateTime(r.checkedInAt)}</span></li>)}</ul>
+              <h2 className="mb-2 font-display text-lg font-extrabold text-brand-700">Últimas llegadas</h2>
+              <ul className="space-y-1 text-sm">{ov.data.recent.map((r) => <li key={r.id} className="flex justify-between"><span>{r.fullName}</span><span className="text-xs text-muted">{formatDateTime(r.checkedInAt)}</span></li>)}</ul>
             </div>
           )}
         </main>
@@ -157,7 +158,7 @@ export default function Checkin() {
               <div key={g.id} className="flex break-inside-avoid flex-col items-center rounded-xl bg-white p-3 text-center">
                 <QrCode value={`${origin}/i/${ov.data!.event.slug}?g=${g.token}`} label={g.name} size={140} />
                 <div className="mt-2 text-sm font-semibold">{g.name}</div>
-                <div className="text-xs text-stone-500">{g.maxSeats} {g.maxSeats === 1 ? 'persona' : 'personas'}</div>
+                <div className="text-xs text-muted">{g.maxSeats} {g.maxSeats === 1 ? 'persona' : 'personas'}</div>
               </div>
             ))}
           </div>

@@ -54,7 +54,7 @@ export default function Login() {
         <Field label="Contraseña"><input className="input" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
         <ErrorText error={error} />
         <button className="btn-primary w-full py-3" disabled={busy}>{busy ? 'Entrando…' : 'Entrar'}</button>
-        <p className="text-center text-sm text-stone-500">¿No tienes cuenta? <Link className="text-brand-700 underline" to="/registro">Créala gratis</Link></p>
+        <p className="text-center text-sm text-muted">¿No tienes cuenta? <Link className="text-brand-700 underline" to="/registro">Créala gratis</Link></p>
       </form>
     </AuthCard>
   );

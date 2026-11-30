@@ -51,10 +51,10 @@ function MembersInner() {
         </form>
       )}
       {q.isLoading ? <SkeletonRows rows={3} /> : (
-        <ul className="card divide-y divide-stone-100 p-0">
+        <ul className="card divide-y divide-brand-700/5 p-0">
           {q.data?.members.map((m) => (
             <li key={m.userId} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-              <div><div className="font-medium">{m.name} {m.userId === user?.id && <span className="text-xs text-stone-500">(tú)</span>}</div><div className="text-xs text-stone-500">{m.email}</div></div>
+              <div><div className="font-medium">{m.name} {m.userId === user?.id && <span className="text-xs text-muted">(tú)</span>}</div><div className="text-xs text-muted">{m.email}</div></div>
               {m.role === 'owner' || !isOwner ? <Badge tone={m.role === 'owner' ? 'brand' : 'stone'}>{ROLE_LABELS[m.role]}</Badge> : (
                 <div className="flex gap-2">
                   <select className="input w-36 py-1" value={m.role} onChange={(e) => update.mutate({ userId: m.userId, role: e.target.value })} aria-label={`Permiso de ${m.email}`}><option value="collaborator">Puede editar</option><option value="viewer">Solo lectura</option></select>
@@ -65,7 +65,7 @@ function MembersInner() {
           ))}
           {q.data?.invites.map((i) => (
             <li key={i.id} className="flex items-center justify-between px-4 py-3">
-              <div><div className="font-medium">{i.email}</div><div className="text-xs text-stone-500">Invitación pendiente · {i.role === 'viewer' ? 'Solo lectura' : 'Puede editar'}</div></div>
+              <div><div className="font-medium">{i.email}</div><div className="text-xs text-muted">Invitación pendiente · {i.role === 'viewer' ? 'Solo lectura' : 'Puede editar'}</div></div>
               {isOwner && <button className="btn-ghost btn-sm" onClick={() => cancelInvite.mutate(i.id)}>Cancelar</button>}
             </li>
           ))}

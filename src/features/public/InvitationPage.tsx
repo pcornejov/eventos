@@ -46,7 +46,7 @@ export default function InvitationPage() {
 
 function RsvpForm({ data, onDone }: { data: PublicInvitationData; onDone: () => void }) {
   const g = data.group!;
-  const primary = data.invitation.primaryColor || data.template?.config.primaryColor || '#9f1239';
+  const primary = data.invitation.primaryColor || data.template?.config.primaryColor || '#3b0d55';
   const [status, setStatus] = useState<Record<string, 'yes' | 'no' | 'maybe'>>(() =>
     Object.fromEntries(g.guests.map((x) => [x.id, (x.rsvpStatus === 'pending' ? 'yes' : x.rsvpStatus) as 'yes' | 'no' | 'maybe'])),
   );
@@ -63,8 +63,8 @@ function RsvpForm({ data, onDone }: { data: PublicInvitationData; onDone: () => 
       <section className="mt-6 rounded-3xl bg-white p-6 text-center text-ink shadow-xl" aria-live="polite">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl text-white" style={{ background: primary }} aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M5 12l5 5L20 7" /></svg></div>
         <h2 className="mt-3 font-display text-2xl font-extrabold" data-testid="rsvp-done">¡Gracias, {g.name}!</h2>
-        <p className="mt-1 text-sm text-stone-600">Tu respuesta quedó registrada.</p>
-        <ul className="mt-3 text-sm">{g.guests.map((x) => <li key={x.id}>{x.fullName}: {x.rsvpStatus === 'yes' ? 'asiste ✅' : x.rsvpStatus === 'no' ? 'no asiste' : x.rsvpStatus === 'maybe' ? 'tal vez' : 'pendiente'}</li>)}</ul>
+        <p className="mt-1 text-sm text-muted">Tu respuesta quedó registrada.</p>
+        <ul className="mt-3 text-sm">{g.guests.map((x) => <li key={x.id}>{x.fullName}: {x.rsvpStatus === 'yes' ? 'asiste' : x.rsvpStatus === 'no' ? 'no asiste' : x.rsvpStatus === 'maybe' ? 'tal vez' : 'pendiente'}</li>)}</ul>
         <button className="mt-4 text-sm underline" style={{ color: primary }} onClick={() => setDone(false)}>Cambiar mi respuesta</button>
       </section>
     );
@@ -73,7 +73,7 @@ function RsvpForm({ data, onDone }: { data: PublicInvitationData; onDone: () => 
   return (
     <section className="mt-6 rounded-3xl bg-white p-6 text-ink shadow-xl sm:p-8" aria-labelledby="rsvp-title">
       <h2 id="rsvp-title" className="font-display text-3xl font-extrabold tracking-tight">Confirma tu asistencia</h2>
-      <p className="text-sm text-stone-600">Invitación para <strong>{g.name}</strong> · {g.maxSeats} {g.maxSeats === 1 ? 'cupo' : 'cupos'}</p>
+      <p className="text-sm text-muted">Invitación para <strong>{g.name}</strong> · {g.maxSeats} {g.maxSeats === 1 ? 'cupo' : 'cupos'}</p>
       <form
         className="mt-4 space-y-4"
         onSubmit={async (e) => {

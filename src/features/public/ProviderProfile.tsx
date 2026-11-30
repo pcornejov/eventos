@@ -20,16 +20,16 @@ export default function ProviderProfile() {
   if (!q.data) return <div className="p-10 text-center"><h1 className="font-display text-2xl">Proveedor no encontrado</h1><Link className="btn-primary mt-4" to="/proveedores">Ver directorio</Link></div>;
   const { provider: p, agreements } = q.data;
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-cream">
       <PublicHeader />
-      <main className="mx-auto max-w-4xl px-4 pb-16">
+      <main className="mx-auto max-w-4xl px-4 pb-16 pt-10 sm:px-6">
         <Link to="/proveedores" className="text-sm text-brand-700">← Volver al directorio</Link>
         <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
-            <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl bg-brand-50 text-2xl font-semibold text-brand-700">{p.logoUrl ? <img src={p.logoUrl} alt="" className="h-full w-full object-cover" /> : p.name[0]}</div>
+            <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-3xl bg-lime font-display text-3xl font-extrabold text-brand-700">{p.logoUrl ? <img src={p.logoUrl} alt="" className="h-full w-full object-cover" /> : p.name[0]}</div>
             <div>
-              <h1 className="font-display text-3xl">{p.name}</h1>
-              <p className="text-stone-500">{p.category} · {p.commune ? `${p.commune}, ` : ''}{p.region}</p>
+              <h1 className="font-display-tight text-5xl text-brand-700">{p.name}</h1>
+              <p className="text-muted">{p.category} · {p.commune ? `${p.commune}, ` : ''}{p.region}</p>
             </div>
           </div>
           {user?.role === 'organizer' ? <button className="btn-primary" onClick={() => setQuote(true)} disabled={!evs.data?.events.length}>Solicitar cotización</button>
@@ -37,7 +37,7 @@ export default function ProviderProfile() {
         </div>
         {sent && <p className="mt-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800" role="status">¡Solicitud enviada!</p>}
         <div className="mt-6 space-y-3">{agreements.map((a) => <AgreementBox key={a.id} a={a} />)}</div>
-        {p.description && <p className="mt-6 whitespace-pre-line leading-relaxed text-stone-700">{p.description}</p>}
+        {p.description && <p className="mt-6 whitespace-pre-line leading-relaxed text-brand-700">{p.description}</p>}
         {p.priceFromClp ? <p className="mt-3 font-medium">Precios desde {formatCLP(p.priceFromClp)}</p> : null}
         {p.gallery.length > 0 && (
           <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3">{p.gallery.map((g) => <img key={g} src={g} alt="" className="aspect-[4/3] w-full rounded-lg object-cover" loading="lazy" />)}</div>

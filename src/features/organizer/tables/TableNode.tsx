@@ -22,14 +22,14 @@ export function TableNode({ table, seated, selected, onSelect, warnIds }: { tabl
         onKeyDown={(e) => e.key === 'Enter' && onSelect()}
         {...drag.listeners}
         {...drag.attributes}
-        className={`flex h-full w-full cursor-move flex-col items-center justify-center border-2 p-2 text-center shadow-sm transition ${table.shape === 'round' ? 'rounded-full' : 'rounded-xl'} ${drop.isOver ? (full ? 'border-red-500 bg-red-50' : 'border-emerald-500 bg-emerald-50') : selected ? 'border-brand-600 bg-brand-50' : 'border-stone-300 bg-white'}`}
+        className={`flex h-full w-full cursor-move flex-col items-center justify-center border-2 p-2 text-center shadow-sm transition ${table.shape === 'round' ? 'rounded-full' : 'rounded-xl'} ${drop.isOver ? (full ? 'border-red-500 bg-red-50' : 'border-brand-500 bg-lime/40') : selected ? 'border-brand-700 bg-lime/30' : 'border-brand-700/15 bg-white'}`}
         style={{ transform: `rotate(${table.rotation}deg)` }}
       >
         <div className="text-xs font-semibold">{table.name}</div>
-        <div className={`text-xs ${full ? 'text-red-700' : 'text-stone-500'}`}>{seated.length}/{table.capacity}</div>
+        <div className={`text-xs ${full ? 'text-red-700' : 'text-muted'}`}>{seated.length}/{table.capacity}</div>
         <div className="mt-1 flex max-w-full flex-wrap justify-center gap-0.5" style={{ transform: `rotate(${-table.rotation}deg)` }}>
           {seated.slice(0, 12).map((g) => (
-            <span key={g.id} title={g.fullName} className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-[9px] font-semibold ${warnIds.has(g.id) ? 'bg-amber-200 text-amber-900' : 'bg-stone-200 text-stone-700'}`}>
+            <span key={g.id} title={g.fullName} className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-[9px] font-semibold ${warnIds.has(g.id) ? 'bg-coral text-ink' : 'bg-brand-700/10 text-brand-700'}`}>
               {g.fullName.split(' ').map((p) => p[0]).slice(0, 2).join('')}
             </span>
           ))}

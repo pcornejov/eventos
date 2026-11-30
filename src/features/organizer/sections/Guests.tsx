@@ -72,13 +72,13 @@ export default function Guests() {
         )}
       />
       {maxGuests !== UNLIMITED && maxGuests > 0 && (
-        <div className="mb-4 h-2 overflow-hidden rounded-full bg-stone-200" aria-label="Uso del límite de invitados">
+        <div className="mb-4 h-2 overflow-hidden rounded-full bg-brand-700/10" aria-label="Uso del límite de invitados">
           <div className={`h-full ${seats >= maxGuests ? 'bg-red-500' : 'bg-brand-600'}`} style={{ width: `${Math.min(100, (seats / maxGuests) * 100)}%` }} />
         </div>
       )}
-      <div className="mb-4 flex gap-1 border-b border-stone-200" role="tablist">
+      <div className="mb-4 flex gap-1 border-b border-brand-700/10" role="tablist">
         {(['guests', 'groups'] as const).map((t) => (
-          <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`-mb-px border-b-2 px-4 py-2 text-sm ${tab === t ? 'border-brand-700 font-semibold text-brand-800' : 'border-transparent text-stone-500'}`}>
+          <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`-mb-px border-b-2 px-4 py-2 text-sm ${tab === t ? 'border-brand-700 font-semibold text-brand-800' : 'border-transparent text-muted'}`}>
             {t === 'guests' ? `Personas (${guests.data?.guests.length ?? 0})` : `Grupos / familias (${groups.data?.groups.length ?? 0})`}
           </button>
         ))}
@@ -114,7 +114,7 @@ export default function Guests() {
             </div>
           )}
           {guests.isLoading ? <SkeletonRows /> : filtered.length === 0 ? (
-            <EmptyState icon="👥" title={guests.data?.guests.length ? 'Sin resultados' : 'Aún no tienes invitados'} description={guests.data?.guests.length ? 'Prueba con otros filtros.' : 'Agrégalos uno a uno o importa un CSV con columnas nombre, grupo, lado, email, telefono, nino, dieta, etiquetas.'} />
+            <EmptyState icon="users" title={guests.data?.guests.length ? 'Sin resultados' : 'Aún no tienes invitados'} description={guests.data?.guests.length ? 'Prueba con otros filtros.' : 'Agrégalos uno a uno o importa un CSV con columnas nombre, grupo, lado, email, telefono, nino, dieta, etiquetas.'} />
           ) : (
             <div className="card overflow-x-auto p-0">
               <table className="table-base min-w-[720px]">
@@ -126,17 +126,17 @@ export default function Guests() {
                 </thead>
                 <tbody>
                   {filtered.map((g) => (
-                    <tr key={g.id} className="hover:bg-stone-50">
+                    <tr key={g.id} className="hover:bg-brand-50">
                       <td><input type="checkbox" aria-label={`Seleccionar ${g.fullName}`} checked={selected.has(g.id)} onChange={() => { const n = new Set(selected); if (n.has(g.id)) n.delete(g.id); else n.add(g.id); setSelected(n); }} /></td>
                       <td>
                         <div className="font-medium">{g.fullName} {g.isChild && <Badge tone="blue">Niño/a</Badge>}</div>
-                        <div className="flex flex-wrap gap-1">{g.tags.map((t) => <span key={t} className="text-xs text-stone-500">#{t}</span>)}</div>
+                        <div className="flex flex-wrap gap-1">{g.tags.map((t) => <span key={t} className="text-xs text-muted">#{t}</span>)}</div>
                       </td>
-                      <td className="text-stone-600">{g.groupName ?? '—'}</td>
-                      <td className="text-stone-600">{g.side ? SIDE_LABELS[g.side as keyof typeof SIDE_LABELS] : '—'}</td>
+                      <td className="text-muted">{g.groupName ?? '—'}</td>
+                      <td className="text-muted">{g.side ? SIDE_LABELS[g.side as keyof typeof SIDE_LABELS] : '—'}</td>
                       <td><Badge tone={RSVP_TONE[g.rsvpStatus]}>{RSVP_LABELS[g.rsvpStatus]}</Badge></td>
-                      <td className="text-stone-600">{g.diet ?? '—'}</td>
-                      <td className="text-stone-600">{g.tableName ?? '—'}</td>
+                      <td className="text-muted">{g.diet ?? '—'}</td>
+                      <td className="text-muted">{g.tableName ?? '—'}</td>
                       <td className="text-right">{canWrite && <button className="btn-ghost btn-sm" onClick={() => setEditing(g)}>Editar</button>}</td>
                     </tr>
                   ))}
@@ -157,7 +157,7 @@ export default function Guests() {
 
 function GroupsTable({ groups, loading, onEdit, canWrite }: { groups: GroupRow[]; loading: boolean; onEdit: (g: GroupRow) => void; canWrite: boolean }) {
   if (loading) return <SkeletonRows />;
-  if (groups.length === 0) return <EmptyState icon="🏡" title="Sin grupos" description="Agrupa a las familias o parejas: cada grupo recibe un link personal para confirmar." />;
+  if (groups.length === 0) return <EmptyState icon="home" title="Sin grupos" description="Agrupa a las familias o parejas: cada grupo recibe un link personal para confirmar." />;
   return (
     <div className="card overflow-x-auto p-0">
       <table className="table-base min-w-[600px]">
@@ -292,7 +292,7 @@ function ImportModal({ onClose, onDone }: { onClose: () => void; onDone: () => v
         </div>
       ) : (
         <div className="space-y-3">
-          <p className="text-sm text-stone-600">Columnas aceptadas: <code>nombre</code> (obligatoria), grupo, lado (novia/novio/ambos), cupos, email, telefono, nino (si), dieta, etiquetas (separadas por |). Puedes exportar desde Excel o Google Sheets como CSV.</p>
+          <p className="text-sm text-muted">Columnas aceptadas: <code>nombre</code> (obligatoria), grupo, lado (novia/novio/ambos), cupos, email, telefono, nino (si), dieta, etiquetas (separadas por |). Puedes exportar desde Excel o Google Sheets como CSV.</p>
           <input ref={fileRef} type="file" accept=".csv,text/csv" className="text-sm" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setText(await f.text()); }} />
           <textarea className="input font-mono text-xs" rows={8} placeholder={sample} value={text} onChange={(e) => setText(e.target.value)} aria-label="Contenido CSV" />
           <button type="button" className="btn-ghost btn-sm" onClick={() => setText(sample)}>Usar ejemplo</button>
