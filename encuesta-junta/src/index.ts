@@ -103,12 +103,12 @@ const PAGE = /* html */ `<!doctype html>
 :root{
   --bg:#fbf6ef; --bg2:#f3e9dc; --card:#ffffff; --ink:#1f1b16; --muted:#6f655a; --line:#e8ddcf;
   --accent:#e0532f; --accent-ink:#fff; --yes:#2f9e6b; --yes-bg:#e3f4ec; --maybe:#d99a1e; --maybe-bg:#fbf0d6;
-  --no:#a99d90; --no-bg:#f1ebe4; --shadow:0 1px 2px rgba(60,40,20,.06),0 8px 24px rgba(60,40,20,.08);
+  --no:#a99d90; --no-bg:#f1ebe4; --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac; --shadow:0 1px 2px rgba(60,40,20,.06),0 8px 24px rgba(60,40,20,.08);
 }
 @media (prefers-color-scheme: dark){
   :root{ --bg:#16130f; --bg2:#1f1a15; --card:#221d18; --ink:#f4ece2; --muted:#b0a395; --line:#3a3129;
     --accent:#ff7a52; --accent-ink:#1a0f0a; --yes:#4cc58e; --yes-bg:#173628; --maybe:#f0b445; --maybe-bg:#3a2d12;
-    --no:#8a7e72; --no-bg:#2c251f; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35); }
+    --no:#8a7e72; --no-bg:#2c251f; --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35); }
 }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -181,6 +181,33 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px}
   .pick{width:100%}
   .card{padding:18px;border-radius:18px}
 }
+.hero{text-align:center;padding:28px 20px;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 14%,var(--card)),var(--card) 70%);
+  border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line))}
+.hero .k{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.hero .trophy{font-size:52px;line-height:1;margin:10px 0 4px}
+.hero .big{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:clamp(30px,7.5vw,46px);line-height:1.08;letter-spacing:-.02em;margin:6px 0 10px}
+.hero .big .or{display:block;font-family:Inter,system-ui,sans-serif;font-size:15px;font-weight:600;color:var(--muted);letter-spacing:0;margin:6px 0}
+.hero .meta{color:var(--muted);font-size:16px}
+.hero .meta b{color:var(--ink)}
+.hero .pct{display:inline-block;margin-top:14px;font-weight:700;font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+.chart{display:flex;gap:22px;align-items:center;margin:6px 0 10px}
+.donut{position:relative;width:220px;height:220px;flex-shrink:0}
+.donut svg{width:100%;height:100%;display:block;transform:rotate(-90deg)}
+.donut circle.seg{fill:none;stroke-width:38;transition:stroke-width .15s,opacity .15s;cursor:pointer}
+.donut circle.seg.dim{opacity:.35}
+.donut circle.seg.hi{stroke-width:44}
+.donut .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.donut .c b{font-family:Fraunces,Georgia,serif;font-size:38px;line-height:1}
+.donut .c span{font-size:13px;color:var(--muted);text-align:center;max-width:110px;line-height:1.3;margin-top:4px}
+.lg{list-style:none;margin:0;padding:0;flex:1;min-width:0}
+.lg li{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:10px;cursor:default;font-size:14px}
+.lg li.hi{background:var(--bg)}
+.lg .sw{width:12px;height:12px;border-radius:4px;flex-shrink:0}
+.lg .t{flex:1;min-width:0}
+.lg .v{font-weight:700;white-space:nowrap}
+.lg .v small{font-weight:500;color:var(--muted)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:0}
+@media (max-width:560px){.chart{flex-direction:column}.lg{width:100%}}
 </style>
 </head>
 <body>
@@ -190,6 +217,8 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px}
     <h1>20 años después,<br>¿cuándo nos <em>juntamos</em>?</h1>
     <p class="lead">Marca las fechas que te acomodan. Elegimos la que junte a más gente de la generación.</p>
   </header>
+
+  <section class="card hero" id="winner" aria-live="polite"></section>
 
   <section class="card" id="form-card">
     <h2>Tu disponibilidad</h2>
@@ -237,24 +266,72 @@ function renderForm(){
     box.append(row)}
 }
 
+const COLORS=["var(--s1)","var(--s2)","var(--s3)","var(--s4)","var(--s5)"];
+const SVGNS="http://www.w3.org/2000/svg";
+const pl=(n,one,many)=>n+" "+(n===1?one:many);
+
+function renderWinner(stats,n){
+  const box=$("#winner");box.innerHTML="";
+  const max=Math.max(0,...stats.map(s=>s.y.length));
+  if(!n||!max){box.append(el("div",{class:"k"},"Fecha ganadora"),el("div",{class:"trophy"},"🗳️"),
+    el("div",{class:"big"},"Aún no hay votos"),el("div",{class:"meta"},"Vota abajo y comparte el link con la generación."));return}
+  const top=stats.filter(s=>s.y.length===max);
+  const big=el("div",{class:"big"});
+  top.forEach((s,i)=>{if(i)big.append(el("span",{class:"or"},"empatada con"));big.append(label(s.w))});
+  box.append(el("div",{class:"k"},top.length>1?"Empate por ahora":"Va ganando"),el("div",{class:"trophy"},"🏆"),big,
+    el("div",{class:"meta"},el("b",null,max+" de "+n)," "+(n===1?"persona puede":"personas pueden")+(top.length>1?" en cada una":"")),
+    el("div",{class:"pct"},Math.round(max/n*100)+"% de quienes votaron"));
+}
+
+function renderDonut(stats,n){
+  const total=stats.reduce((t,s)=>t+s.y.length,0);
+  const R=81,C=2*Math.PI*R;
+  const svg=document.createElementNS(SVGNS,"svg");svg.setAttribute("viewBox","0 0 220 220");
+  svg.setAttribute("role","img");svg.setAttribute("aria-label","Distribución de votos por fecha");
+  const bg=document.createElementNS(SVGNS,"circle");
+  for(const [k,v] of [["cx",110],["cy",110],["r",R],["fill","none"],["stroke","var(--no-bg)"],["stroke-width",38]])bg.setAttribute(k,v);
+  svg.append(bg);
+  const legend=el("ul",{class:"lg"});
+  const segs=[],items=[];
+  const center=el("div",{class:"c"});
+  const setCenter=(i)=>{center.innerHTML="";
+    if(i==null){center.append(el("b",null,String(n)),el("span",null,n===1?"persona votó":"personas votaron"))}
+    else{const s=stats[i];center.append(el("b",null,(total?Math.round(s.y.length/total*100):0)+"%"),el("span",null,pl(s.y.length,"voto","votos")))}};
+  const focus=(i)=>{segs.forEach((c,j)=>{if(!c)return;c.classList.toggle("hi",i===j);c.classList.toggle("dim",i!=null&&i!==j)});
+    items.forEach((li,j)=>li.classList.toggle("hi",i===j));setCenter(i)};
+  const live=stats.filter(s=>s.y.length).length;
+  let off=0;
+  stats.forEach((s,i)=>{
+    const len=total?s.y.length/total*C:0;
+    if(len>0){const c=document.createElementNS(SVGNS,"circle");
+      const gap=live>1?2:0;
+      for(const [k,v] of [["cx",110],["cy",110],["r",R],["class","seg"],["stroke",COLORS[i]],
+        ["stroke-dasharray",Math.max(len-gap,0.5)+" "+C],["stroke-dashoffset",-off]])c.setAttribute(k,v);
+      const t=document.createElementNS(SVGNS,"title");t.textContent=label(s.w)+": "+pl(s.y.length,"voto","votos");c.append(t);
+      c.addEventListener("mouseenter",()=>focus(i));c.addEventListener("mouseleave",()=>focus(null));
+      c.addEventListener("click",()=>focus(i));
+      svg.append(c);segs[i]=c;off+=len}
+    const li=el("li",null,el("span",{class:"sw",style:"background:"+COLORS[i]}),el("span",{class:"t"},label(s.w)),
+      el("span",{class:"v"},String(s.y.length),el("small",null," · "+(total?Math.round(s.y.length/total*100):0)+"%")));
+    li.addEventListener("mouseenter",()=>focus(i));li.addEventListener("mouseleave",()=>focus(null));
+    legend.append(li);items[i]=li});
+  setCenter(null);
+  return el("div",{class:"chart"},el("div",{class:"donut"},svg,center),legend);
+}
+
 function renderResults(){
   const n=voters.length;
-  $("#count").textContent=n===0?"Aún nadie vota. ¡Sé la primera persona!":n===1?"1 persona ha votado.":n+" personas han votado.";
+  const stats=WEEKENDS.map(w=>({w,y:voters.filter(v=>v.choices[w.key]==="yes").map(v=>v.name)}));
+  renderWinner(stats,n);
+  $("#count").textContent=n===0?"Aún nadie vota. ¡Sé la primera persona!":(n===1?"1 persona ha votado.":n+" personas han votado.")+" Cada persona puede marcar varias fechas.";
   const res=$("#res");res.innerHTML="";if(!n){return}
-  const stats=WEEKENDS.map(w=>{const y=[],m=[];for(const v of voters){const c=v.choices[w.key];if(c==="yes")y.push(v.name);else if(c==="maybe")m.push(v.name)}
-    return {w,y,m,score:y.length+m.length*0.5}});
-  const best=[...stats].sort((a,b)=>b.score-a.score||b.y.length-a.y.length)[0];
-  if(best.score>0){res.append(el("div",{class:"best"},el("div",{class:"ic"},"🏆"),
-    el("div",null,el("span",null,"Fecha favorita por ahora"),el("b",null,label(best.w)),
-      el("span",null,best.y.length+(best.y.length===1?" puede":" pueden")+(best.m.length?" · "+best.m.length+" tal vez":"")))))}
-  for(const s of stats){
-    const bar=el("div",{class:"bar"},el("i",{class:"y",style:"width:"+(s.y.length/n*100)+"%"}),el("i",{class:"m",style:"width:"+(s.m.length/n*100)+"%"}));
-    const who=el("div",{class:"who"});
-    if(s.y.length)who.append(el("span",{class:"y"},"✓ "),s.y.join(", "));
-    if(s.m.length){if(s.y.length)who.append("  ·  ");who.append(el("span",{class:"m"},"~ "),s.m.join(", "))}
-    if(!s.y.length&&!s.m.length)who.append("Nadie todavía");
-    res.append(el("div",{class:"row"},el("div",{class:"top"},el("span",null,label(s.w)),
-      el("span",{class:"n"},s.y.length+" ✓"+(s.m.length?" · "+s.m.length+" ~":""))),bar,who))}
+  res.append(renderDonut(stats,n));
+  res.append(el("div",{class:"month"},"Detalle por fecha"));
+  stats.forEach((s,i)=>{
+    const bar=el("div",{class:"bar"},el("i",{style:"background:"+COLORS[i]+";width:"+(s.y.length/n*100)+"%"}));
+    const who=el("div",{class:"who"},s.y.length?s.y.join(", "):"Nadie todavía");
+    res.append(el("div",{class:"row"},el("div",{class:"top"},el("span",null,el("span",{class:"dot",style:"background:"+COLORS[i]}),label(s.w)),
+      el("span",{class:"n"},s.y.length+" de "+n)),bar,who))});
   res.append(el("div",{class:"month"},"Quiénes votaron"));
   const ppl=el("div",{class:"people"});for(const v of voters)ppl.append(el("span",{class:"person"},v.name));res.append(ppl);
   const withNotes=voters.filter(v=>v.comment);
