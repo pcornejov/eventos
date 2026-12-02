@@ -5,8 +5,8 @@ interface Env {
   DB: D1Database;
 }
 
-type Choice = "yes" | "maybe" | "no";
-const CHOICES: readonly Choice[] = ["yes", "maybe", "no"];
+type Choice = "yes" | "no";
+const CHOICES: readonly Choice[] = ["yes", "no"];
 
 // Opciones de fecha para la junta.
 const OPTIONS = [
@@ -65,7 +65,7 @@ async function vote(req: Request, env: Env) {
     choices[k] = v as Choice;
   }
   if (!Object.values(choices).some((c) => c !== "no"))
-    return json({ error: "Marca al menos una fecha con «Puedo» o «Tal vez»." }, 400);
+    return json({ error: "Marca al menos una fecha en la que puedas." }, 400);
 
   await env.DB.prepare(
     `INSERT INTO votes (name_key, name, choices, comment, updated_at) VALUES (?1, ?2, ?3, ?4, ?5)
@@ -140,8 +140,10 @@ textarea{resize:vertical;min-height:70px}
 .seg button{font:inherit;font-size:14px;font-weight:600;border:0;background:transparent;color:var(--muted);
   padding:8px 12px;border-radius:9px;cursor:pointer;transition:all .15s;white-space:nowrap}
 .seg button[aria-pressed=true][data-v=yes]{background:var(--yes);color:#fff}
-.seg button[aria-pressed=true][data-v=maybe]{background:var(--maybe);color:#1f1606}
-.seg button[aria-pressed=true][data-v=no]{background:var(--no-bg);color:var(--ink)}
+.we{cursor:pointer}
+.pick{font:inherit;font-size:15px;font-weight:700;border:1.5px solid var(--line);background:var(--bg);color:var(--muted);padding:9px 18px;border-radius:12px;cursor:pointer;white-space:nowrap;transition:all .15s}
+.pick[aria-pressed=true]{background:var(--yes);border-color:var(--yes);color:#fff}
+.we.on .d{color:var(--yes)}
 .quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .chip{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--muted);
   padding:6px 12px;border-radius:999px;cursor:pointer}
@@ -176,7 +178,7 @@ textarea{resize:vertical;min-height:70px}
 footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px}
 @media (max-width:520px){
   .we{flex-direction:column;align-items:stretch;gap:8px}
-  .seg button{flex:1;padding:9px 6px}
+  .pick{width:100%}
   .card{padding:18px;border-radius:18px}
 }
 </style>
@@ -196,7 +198,6 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px}
     <input type="text" id="name" maxlength="60" autocomplete="name" placeholder="Ej: Camila Rojas">
     <div class="quick">
       <button class="chip" type="button" data-all="yes">✓ Puedo todas</button>
-      <button class="chip" type="button" data-all="maybe">~ Tal vez todas</button>
       <button class="chip" type="button" data-all="no">Limpiar</button>
     </div>
     <div id="weekends"></div>
@@ -229,11 +230,11 @@ function renderForm(){
   const box=$("#weekends");box.innerHTML="";let group="";
   for(const w of WEEKENDS){
     if(w.group!==group){group=w.group;box.append(el("div",{class:"month"},group))}
-    const seg=el("div",{class:"seg",role:"group","aria-label":label(w)});
-    for(const [v,t] of [["yes","✓ Puedo"],["maybe","Tal vez"],["no","No puedo"]]){
-      const b=el("button",{type:"button","data-v":v,"aria-pressed":String((choices[w.key]||"no")===v)},t);
-      b.onclick=()=>{choices[w.key]=v;renderForm()};seg.append(b)}
-    box.append(el("div",{class:"we"},el("div",{class:"d"},label(w)),seg))}
+    const on=choices[w.key]==="yes";
+    const b=el("button",{type:"button",class:"pick","aria-pressed":String(on),"aria-label":"Puedo: "+label(w)},on?"✓ Puedo":"Puedo");
+    const row=el("div",{class:"we"+(on?" on":"")},el("div",{class:"d"},label(w)),b);
+    row.onclick=()=>{choices[w.key]=on?"no":"yes";renderForm()};
+    box.append(row)}
 }
 
 function renderResults(){
@@ -246,7 +247,6 @@ function renderResults(){
   if(best.score>0){res.append(el("div",{class:"best"},el("div",{class:"ic"},"🏆"),
     el("div",null,el("span",null,"Fecha favorita por ahora"),el("b",null,label(best.w)),
       el("span",null,best.y.length+(best.y.length===1?" puede":" pueden")+(best.m.length?" · "+best.m.length+" tal vez":"")))))}
-  res.append(el("div",{class:"legend"},el("span",null,el("i",{style:"background:var(--yes)"}),"Puedo"),el("span",null,el("i",{style:"background:var(--maybe)"}),"Tal vez")));
   for(const s of stats){
     const bar=el("div",{class:"bar"},el("i",{class:"y",style:"width:"+(s.y.length/n*100)+"%"}),el("i",{class:"m",style:"width:"+(s.m.length/n*100)+"%"}));
     const who=el("div",{class:"who"});
