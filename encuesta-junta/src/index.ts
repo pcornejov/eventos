@@ -10,11 +10,11 @@ const CHOICES: readonly Choice[] = ["yes", "maybe", "no"];
 
 // Opciones de fecha para la junta.
 const OPTIONS = [
-  { key: "2026-12-26", group: "Diciembre 2026", label: "Sáb 26 y dom 27 de diciembre" },
-  { key: "2027-01-09", group: "Enero 2027", label: "Sáb 9 y dom 10 de enero" },
-  { key: "2027-01-16", group: "Enero 2027", label: "Sáb 16 y dom 17 de enero" },
-  { key: "2027-02", group: "Más adelante", label: "Algún fin de semana de febrero" },
-  { key: "2027-03", group: "Más adelante", label: "Algún fin de semana de marzo" },
+  { key: "2026-12-26", group: "Diciembre 2026", label: "Viernes 25 o sábado 26 de diciembre" },
+  { key: "2027-01-09", group: "Enero 2027", label: "Viernes 8 o sábado 9 de enero" },
+  { key: "2027-01-16", group: "Enero 2027", label: "Viernes 15 o sábado 16 de enero" },
+  { key: "2027-02", group: "Más adelante", label: "Algún viernes o sábado de febrero" },
+  { key: "2027-03", group: "Más adelante", label: "Algún viernes o sábado de marzo" },
 ] as const;
 
 const WEEKENDS = OPTIONS;
@@ -201,7 +201,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px}
     </div>
     <div id="weekends"></div>
     <label class="f" for="comment" style="margin-top:18px">Comentario (opcional)</label>
-    <textarea id="comment" maxlength="280" placeholder="Ej: prefiero sábado en la noche, llego de viaje el 20…"></textarea>
+    <textarea id="comment" maxlength="280" placeholder="Ej: prefiero el viernes, el sábado trabajo…"></textarea>
     <button class="btn" id="send">Guardar mi voto</button>
     <div class="msg" id="msg" role="status"></div>
   </section>
