@@ -196,6 +196,9 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px}
 .donut circle.seg{fill:none;stroke-width:38;transition:stroke-width .15s,opacity .15s;cursor:pointer}
 .donut circle.seg.dim{opacity:.35}
 .donut circle.seg.hi{stroke-width:44}
+.donut .pl{position:absolute;transform:translate(-50%,-50%);font-size:13px;font-weight:800;color:#fff;pointer-events:none;
+  text-shadow:0 1px 2px rgba(0,0,0,.55),0 0 1px rgba(0,0,0,.6);transition:opacity .15s}
+.donut .pl.dim{opacity:.35}
 .donut .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
 .donut .c b{font-family:Fraunces,Georgia,serif;font-size:38px;line-height:1}
 .donut .c span{font-size:13px;color:var(--muted);text-align:center;max-width:110px;line-height:1.3;margin-top:4px}
@@ -292,13 +295,14 @@ function renderDonut(stats,n){
   for(const [k,v] of [["cx",110],["cy",110],["r",R],["fill","none"],["stroke","var(--no-bg)"],["stroke-width",38]])bg.setAttribute(k,v);
   svg.append(bg);
   const legend=el("ul",{class:"lg"});
-  const segs=[],items=[];
+  const segs=[],items=[],labels=[];
+  const pct=s=>total?Math.round(s.y.length/total*100):0;
   const center=el("div",{class:"c"});
   const setCenter=(i)=>{center.innerHTML="";
     if(i==null){center.append(el("b",null,String(n)),el("span",null,n===1?"persona votó":"personas votaron"))}
     else{const s=stats[i];center.append(el("b",null,(total?Math.round(s.y.length/total*100):0)+"%"),el("span",null,pl(s.y.length,"voto","votos")))}};
   const focus=(i)=>{segs.forEach((c,j)=>{if(!c)return;c.classList.toggle("hi",i===j);c.classList.toggle("dim",i!=null&&i!==j)});
-    items.forEach((li,j)=>li.classList.toggle("hi",i===j));setCenter(i)};
+    items.forEach((li,j)=>li.classList.toggle("hi",i===j));labels.forEach((l,j)=>{if(l)l.classList.toggle("dim",i!=null&&i!==j)});setCenter(i)};
   const live=stats.filter(s=>s.y.length).length;
   let off=0;
   stats.forEach((s,i)=>{
@@ -310,13 +314,17 @@ function renderDonut(stats,n){
       const t=document.createElementNS(SVGNS,"title");t.textContent=label(s.w)+": "+pl(s.y.length,"voto","votos");c.append(t);
       c.addEventListener("mouseenter",()=>focus(i));c.addEventListener("mouseleave",()=>focus(null));
       c.addEventListener("click",()=>focus(i));
-      svg.append(c);segs[i]=c;off+=len}
+      svg.append(c);segs[i]=c;
+      if(pct(s)>=5){const a=(off+len/2)/C*2*Math.PI;
+        const lb=el("span",{class:"pl",style:"left:"+((110+R*Math.sin(a))/220*100)+"%;top:"+((110-R*Math.cos(a))/220*100)+"%"},pct(s)+"%");
+        labels[i]=lb}
+      off+=len}
     const li=el("li",null,el("span",{class:"sw",style:"background:"+COLORS[i]}),el("span",{class:"t"},label(s.w)),
       el("span",{class:"v"},String(s.y.length),el("small",null," · "+(total?Math.round(s.y.length/total*100):0)+"%")));
     li.addEventListener("mouseenter",()=>focus(i));li.addEventListener("mouseleave",()=>focus(null));
     legend.append(li);items[i]=li});
   setCenter(null);
-  return el("div",{class:"chart"},el("div",{class:"donut"},svg,center),legend);
+  return el("div",{class:"chart"},el("div",{class:"donut"},svg,center,...labels.filter(Boolean)),legend);
 }
 
 function renderResults(){
