@@ -8,23 +8,16 @@ interface Env {
 type Choice = "yes" | "maybe" | "no";
 const CHOICES: readonly Choice[] = ["yes", "maybe", "no"];
 
-// Fines de semana (clave = sábado, ISO) de diciembre 2026 y enero 2027.
-function weekends(): { key: string; sat: string; sun: string }[] {
-  const out: { key: string; sat: string; sun: string }[] = [];
-  const d = new Date(Date.UTC(2026, 11, 1));
-  const end = new Date(Date.UTC(2027, 0, 31));
-  while (d.getUTCDay() !== 6) d.setUTCDate(d.getUTCDate() + 1);
-  while (d <= end) {
-    const sun = new Date(d);
-    sun.setUTCDate(sun.getUTCDate() + 1);
-    const iso = (x: Date) => x.toISOString().slice(0, 10);
-    out.push({ key: iso(d), sat: iso(d), sun: iso(sun) });
-    d.setUTCDate(d.getUTCDate() + 7);
-  }
-  return out;
-}
+// Opciones de fecha para la junta.
+const OPTIONS = [
+  { key: "2026-12-26", group: "Diciembre 2026", label: "Sáb 26 y dom 27 de diciembre" },
+  { key: "2027-01-09", group: "Enero 2027", label: "Sáb 9 y dom 10 de enero" },
+  { key: "2027-01-16", group: "Enero 2027", label: "Sáb 16 y dom 17 de enero" },
+  { key: "2027-02", group: "Más adelante", label: "Algún fin de semana de febrero" },
+  { key: "2027-03", group: "Más adelante", label: "Algún fin de semana de marzo" },
+] as const;
 
-const WEEKENDS = weekends();
+const WEEKENDS = OPTIONS;
 const KEYS = new Set(WEEKENDS.map((w) => w.key));
 
 const json = (data: unknown, status = 200) =>
@@ -72,7 +65,7 @@ async function vote(req: Request, env: Env) {
     choices[k] = v as Choice;
   }
   if (!Object.values(choices).some((c) => c !== "no"))
-    return json({ error: "Marca al menos un fin de semana con «Puedo» o «Tal vez»." }, 400);
+    return json({ error: "Marca al menos una fecha con «Puedo» o «Tal vez»." }, 400);
 
   await env.DB.prepare(
     `INSERT INTO votes (name_key, name, choices, comment, updated_at) VALUES (?1, ?2, ?3, ?4, ?5)
@@ -99,10 +92,10 @@ const PAGE = /* html */ `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Junta de la Generación</title>
-<meta name="description" content="Vota qué fines de semana de diciembre y enero puedes para la junta de la generación.">
-<meta property="og:title" content="🎓 Junta de la Generación — ¿Cuándo puedes?">
-<meta property="og:description" content="Marca los fines de semana de diciembre y enero que te acomodan.">
+<title>Junta Generación 2006 · Colegio Padre Hurtado</title>
+<meta name="description" content="Vota qué fecha te acomoda para la junta de la Generación 2006 del Colegio Padre Hurtado.">
+<meta property="og:title" content="🎓 Junta Generación 2006 · Colegio Padre Hurtado — ¿Cuándo puedes?">
+<meta property="og:description" content="20 años después: marca las fechas que te acomodan.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -191,9 +184,9 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px}
 <body>
 <main class="wrap">
   <header>
-    <span class="badge">🎓 Reencuentro de la generación</span>
-    <h1>¿Cuándo nos <em>juntamos</em>?</h1>
-    <p class="lead">Marca los fines de semana de diciembre y enero que te acomodan. Elegimos la fecha donde puedan más.</p>
+    <span class="badge">🎓 Colegio Padre Hurtado · Generación 2006</span>
+    <h1>20 años después,<br>¿cuándo nos <em>juntamos</em>?</h1>
+    <p class="lead">Marca las fechas que te acomodan. Elegimos la que junte a más gente de la generación.</p>
   </header>
 
   <section class="card" id="form-card">
@@ -202,8 +195,8 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px}
     <label class="f" for="name">Tu nombre</label>
     <input type="text" id="name" maxlength="60" autocomplete="name" placeholder="Ej: Camila Rojas">
     <div class="quick">
-      <button class="chip" type="button" data-all="yes">✓ Puedo todos</button>
-      <button class="chip" type="button" data-all="maybe">~ Tal vez todos</button>
+      <button class="chip" type="button" data-all="yes">✓ Puedo todas</button>
+      <button class="chip" type="button" data-all="maybe">~ Tal vez todas</button>
       <button class="chip" type="button" data-all="no">Limpiar</button>
     </div>
     <div id="weekends"></div>
@@ -222,24 +215,20 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px}
       <a class="chip" id="wa" target="_blank" rel="noopener">💬 Compartir por WhatsApp</a>
     </div>
   </section>
-  <footer>Hecho con cariño para la generación 💛</footer>
+  <footer>Hecho con cariño para la Generación 2006 del Padre Hurtado 💛</footer>
 </main>
 
 <script>
-const MONTHS=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 const $=s=>document.querySelector(s);
 let WEEKENDS=[], voters=[], choices={};
-const parse=iso=>{const [y,m,d]=iso.split("-").map(Number);return {y,m:m-1,d}};
-function label(w){const a=parse(w.sat),b=parse(w.sun);
-  return a.m===b.m?"Sáb "+a.d+" y dom "+b.d+" de "+MONTHS[a.m]:"Sáb "+a.d+" de "+MONTHS[a.m]+" y dom "+b.d+" de "+MONTHS[b.m]}
-function short(w){const a=parse(w.sat),b=parse(w.sun);return a.d+"–"+b.d+" "+MONTHS[a.m].slice(0,3)+(a.m!==b.m?"/"+MONTHS[b.m].slice(0,3):"")}
+function label(w){return w.label}
 function el(tag,attrs,...kids){const e=document.createElement(tag);for(const k in attrs||{}){if(k==="class")e.className=attrs[k];else e.setAttribute(k,attrs[k])}
   for(const c of kids){if(c!=null)e.append(c)}return e}
 
 function renderForm(){
-  const box=$("#weekends");box.innerHTML="";let month=-1;
-  for(const w of WEEKENDS){const m=parse(w.sat);
-    if(m.m!==month){month=m.m;box.append(el("div",{class:"month"},MONTHS[m.m]+" "+m.y))}
+  const box=$("#weekends");box.innerHTML="";let group="";
+  for(const w of WEEKENDS){
+    if(w.group!==group){group=w.group;box.append(el("div",{class:"month"},group))}
     const seg=el("div",{class:"seg",role:"group","aria-label":label(w)});
     for(const [v,t] of [["yes","✓ Puedo"],["maybe","Tal vez"],["no","No puedo"]]){
       const b=el("button",{type:"button","data-v":v,"aria-pressed":String((choices[w.key]||"no")===v)},t);
@@ -256,7 +245,7 @@ function renderResults(){
   const best=[...stats].sort((a,b)=>b.score-a.score||b.y.length-a.y.length)[0];
   if(best.score>0){res.append(el("div",{class:"best"},el("div",{class:"ic"},"🏆"),
     el("div",null,el("span",null,"Fecha favorita por ahora"),el("b",null,label(best.w)),
-      el("span",null,best.y.length+" pueden"+(best.m.length?" · "+best.m.length+" tal vez":"")))))}
+      el("span",null,best.y.length+(best.y.length===1?" puede":" pueden")+(best.m.length?" · "+best.m.length+" tal vez":"")))))}
   res.append(el("div",{class:"legend"},el("span",null,el("i",{style:"background:var(--yes)"}),"Puedo"),el("span",null,el("i",{style:"background:var(--maybe)"}),"Tal vez")));
   for(const s of stats){
     const bar=el("div",{class:"bar"},el("i",{class:"y",style:"width:"+(s.y.length/n*100)+"%"}),el("i",{class:"m",style:"width:"+(s.m.length/n*100)+"%"}));
@@ -306,7 +295,7 @@ $("#send").onclick=async()=>{
 };
 
 const url=location.origin;
-$("#wa").href="https://wa.me/?text="+encodeURIComponent("🎓 ¡Junta de la generación! Vota qué fin de semana de diciembre o enero puedes: "+url);
+$("#wa").href="https://wa.me/?text="+encodeURIComponent("🎓 ¡Junta Generación 2006 del Padre Hurtado! Vota qué fecha te acomoda: "+url);
 $("#copy").onclick=async()=>{try{await navigator.clipboard.writeText(url);$("#copy").textContent="✓ Link copiado"}catch{prompt("Copia el link:",url)}};
 load();
 </script>
