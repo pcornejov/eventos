@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "encuesta-junta",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "d1_databases": [
+    { "binding": "DB", "database_name": "encuesta-junta", "database_id": "4d43a0c5-0b0f-458e-9ef0-0271b4f06304" }
+  ]
+}
