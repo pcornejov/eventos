@@ -8,14 +8,29 @@ interface Env {
 type Choice = "yes" | "no";
 const CHOICES: readonly Choice[] = ["yes", "no"];
 
-// Opciones de fecha para la junta.
-const OPTIONS = [
-  { key: "2026-12-26", group: "Diciembre 2026", label: "Viernes 25 o sábado 26 de diciembre" },
-  { key: "2027-01-09", group: "Enero 2027", label: "Viernes 8 o sábado 9 de enero" },
-  { key: "2027-01-16", group: "Enero 2027", label: "Viernes 15 o sábado 16 de enero" },
-  { key: "2027-02", group: "Más adelante", label: "Algún viernes o sábado de febrero" },
-  { key: "2027-03", group: "Más adelante", label: "Algún viernes o sábado de marzo" },
-] as const;
+// Opciones: cada fin de semana (viernes o sábado) desde el 11 de diciembre de 2026 hasta fines de marzo de 2027.
+const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+function buildOptions() {
+  const out: { key: string; group: string; label: string; short: string }[] = [];
+  const fri = new Date(Date.UTC(2026, 11, 11));
+  while (fri <= new Date(Date.UTC(2027, 2, 31))) {
+    const sat = new Date(fri);
+    sat.setUTCDate(sat.getUTCDate() + 1);
+    const fm = MONTHS[fri.getUTCMonth()], sm = MONTHS[sat.getUTCMonth()];
+    const month = fm[0].toUpperCase() + fm.slice(1);
+    out.push({
+      key: fri.toISOString().slice(0, 10),
+      group: month + " " + fri.getUTCFullYear(),
+      label: fm === sm
+        ? `Viernes ${fri.getUTCDate()} o sábado ${sat.getUTCDate()} de ${fm}`
+        : `Viernes ${fri.getUTCDate()} de ${fm} o sábado ${sat.getUTCDate()} de ${sm}`,
+      short: fm === sm ? `${fri.getUTCDate()} y ${sat.getUTCDate()}` : `${fri.getUTCDate()} ${fm.slice(0, 3)} y ${sat.getUTCDate()} ${sm.slice(0, 3)}`,
+    });
+    fri.setUTCDate(fri.getUTCDate() + 7);
+  }
+  return out;
+}
+const OPTIONS = buildOptions();
 
 const WEEKENDS = OPTIONS;
 const KEYS = new Set(WEEKENDS.map((w) => w.key));
@@ -64,14 +79,15 @@ async function vote(req: Request, env: Env) {
     if (!KEYS.has(k) || !CHOICES.includes(v as Choice)) return json({ error: "Fecha u opción inválida." }, 400);
     choices[k] = v as Choice;
   }
-  if (!Object.values(choices).some((c) => c !== "no"))
-    return json({ error: "Marca al menos una fecha en la que puedas." }, 400);
+  const picked = Object.keys(choices).filter((k) => choices[k] === "yes");
+  if (picked.length !== 1) return json({ error: "Elige una sola fecha." }, 400);
+  const single: Record<string, Choice> = { [picked[0]]: "yes" };
 
   await env.DB.prepare(
     `INSERT INTO votes (name_key, name, choices, comment, updated_at) VALUES (?1, ?2, ?3, ?4, ?5)
      ON CONFLICT(name_key) DO UPDATE SET name = ?2, choices = ?3, comment = ?4, updated_at = ?5`,
   )
-    .bind(nameKey(name), name, JSON.stringify(choices), comment, new Date().toISOString())
+    .bind(nameKey(name), name, JSON.stringify(single), comment, new Date().toISOString())
     .run();
   return json(await results(env));
 }
@@ -95,7 +111,7 @@ const PAGE = /* html */ `<!doctype html>
 <title>Junta Generación 2006 · Colegio Padre Hurtado</title>
 <meta name="description" content="Vota qué fecha te acomoda para la junta de la Generación 2006 del Colegio Padre Hurtado.">
 <meta property="og:title" content="🎓 Junta Generación 2006 · Colegio Padre Hurtado — ¿Cuándo puedes?">
-<meta property="og:description" content="20 años después: marca las fechas que te acomodan.">
+<meta property="og:description" content="20 años después: vota por el fin de semana que te acomoda.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -140,7 +156,18 @@ textarea{resize:vertical;min-height:70px}
 .seg button{font:inherit;font-size:14px;font-weight:600;border:0;background:transparent;color:var(--muted);
   padding:8px 12px;border-radius:9px;cursor:pointer;transition:all .15s;white-space:nowrap}
 .seg button[aria-pressed=true][data-v=yes]{background:var(--yes);color:#fff}
-.we{cursor:pointer}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.opt{font:inherit;text-align:left;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;
+  padding:12px 14px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:10px}
+.opt:hover{border-color:color-mix(in srgb,var(--yes) 55%,var(--line))}
+.opt .r{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);flex-shrink:0;transition:all .15s}
+.opt b{display:block;font-size:17px;white-space:nowrap}
+.opt small{display:block;color:var(--muted);font-size:12px}
+.opt[aria-checked=true]{background:var(--yes);border-color:var(--yes);color:#fff}
+.opt[aria-checked=true] small{color:#fff;opacity:.85}
+.opt[aria-checked=true] .r{border-color:#fff;background:#fff;box-shadow:inset 0 0 0 4px var(--yes)}
+.sel{margin-top:14px;font-size:15px;text-align:center;color:var(--muted)} .sel b{color:var(--ink)}
+.none{font-size:13px;color:var(--muted);padding:12px 0;border-top:1px solid var(--line)}
 .pick{font:inherit;font-size:15px;font-weight:700;border:1.5px solid var(--line);background:var(--bg);color:var(--muted);padding:9px 18px;border-radius:12px;cursor:pointer;white-space:nowrap;transition:all .15s}
 .pick[aria-pressed=true]{background:var(--yes);border-color:var(--yes);color:#fff}
 .we.on .d{color:var(--yes)}
@@ -218,21 +245,18 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px}
   <header>
     <span class="badge">🎓 Colegio Padre Hurtado · Generación 2006</span>
     <h1>20 años después,<br>¿cuándo nos <em>juntamos</em>?</h1>
-    <p class="lead">Marca las fechas que te acomodan. Elegimos la que junte a más gente de la generación.</p>
+    <p class="lead">Vota por el fin de semana que más te acomoda, de aquí a marzo. Gana la fecha con más votos.</p>
   </header>
 
   <section class="card hero" id="winner" aria-live="polite"></section>
 
   <section class="card" id="form-card">
-    <h2>Tu disponibilidad</h2>
-    <p class="sub">Si ya votaste, escribe el mismo nombre y tu respuesta se actualiza.</p>
+    <h2>Tu voto</h2>
+    <p class="sub">Elige <b>un</b> fin de semana (viernes o sábado). Si ya votaste, escribe el mismo nombre y tu voto se cambia.</p>
     <label class="f" for="name">Tu nombre</label>
     <input type="text" id="name" maxlength="60" autocomplete="name" placeholder="Ej: Camila Rojas">
-    <div class="quick">
-      <button class="chip" type="button" data-all="yes">✓ Puedo todas</button>
-      <button class="chip" type="button" data-all="no">Limpiar</button>
-    </div>
-    <div id="weekends"></div>
+    <div id="weekends" role="radiogroup" aria-label="Fin de semana"></div>
+    <div class="sel" id="sel"></div>
     <label class="f" for="comment" style="margin-top:18px">Comentario (opcional)</label>
     <textarea id="comment" maxlength="280" placeholder="Ej: prefiero el viernes, el sábado trabajo…"></textarea>
     <button class="btn" id="send">Guardar mi voto</button>
@@ -259,14 +283,18 @@ function el(tag,attrs,...kids){const e=document.createElement(tag);for(const k i
   for(const c of kids){if(c!=null)e.append(c)}return e}
 
 function renderForm(){
-  const box=$("#weekends");box.innerHTML="";let group="";
+  const box=$("#weekends");box.innerHTML="";let group="",grid=null;
+  const sel=Object.keys(choices).find(k=>choices[k]==="yes");
   for(const w of WEEKENDS){
-    if(w.group!==group){group=w.group;box.append(el("div",{class:"month"},group))}
-    const on=choices[w.key]==="yes";
-    const b=el("button",{type:"button",class:"pick","aria-pressed":String(on),"aria-label":"Puedo: "+label(w)},on?"✓ Puedo":"Puedo");
-    const row=el("div",{class:"we"+(on?" on":"")},el("div",{class:"d"},label(w)),b);
-    row.onclick=()=>{choices[w.key]=on?"no":"yes";renderForm()};
-    box.append(row)}
+    if(w.group!==group){group=w.group;box.append(el("div",{class:"month"},group));grid=el("div",{class:"opts"});box.append(grid)}
+    const on=sel===w.key;
+    const b=el("button",{type:"button",class:"opt",role:"radio","aria-checked":String(on),"aria-label":label(w)},
+      el("span",{class:"r"}),el("span",null,el("b",null,w.short),el("small",null,"viernes o sábado")));
+    b.onclick=()=>{choices={[w.key]:"yes"};renderForm()};
+    grid.append(b)}
+  const s=WEEKENDS.find(w=>w.key===sel);
+  $("#sel").innerHTML="";
+  $("#sel").append(s?el("span",null,"Tu voto: ",el("b",null,label(s))):"Toca un fin de semana para elegirlo.");
 }
 
 const COLORS=["var(--s1)","var(--s2)","var(--s3)","var(--s4)","var(--s5)"];
@@ -282,11 +310,16 @@ function renderWinner(stats,n){
   const big=el("div",{class:"big"});
   top.forEach((s,i)=>{if(i)big.append(el("span",{class:"or"},"empatada con"));big.append(label(s.w))});
   box.append(el("div",{class:"k"},top.length>1?"Empate por ahora":"Va ganando"),el("div",{class:"trophy"},"🏆"),big,
-    el("div",{class:"meta"},el("b",null,max+" de "+n)," "+(n===1?"persona puede":"personas pueden")+(top.length>1?" en cada una":"")),
-    el("div",{class:"pct"},Math.round(max/n*100)+"% de quienes votaron"));
+    el("div",{class:"meta"},el("b",null,pl(max,"voto","votos"))," de "+n+(top.length>1?" cada una":"")),
+    el("div",{class:"pct"},Math.round(max/n*100)+"% de los votos"));
 }
 
-function renderDonut(stats,n){
+function renderDonut(all,n){
+  const ranked=all.filter(s=>s.y.length).sort((a,b)=>b.y.length-a.y.length);
+  let stats=ranked;
+  if(ranked.length>6){const rest=ranked.slice(5);
+    stats=[...ranked.slice(0,5),{other:true,w:{label:"Otras "+rest.length+" fechas"},y:rest.flatMap(s=>s.y)}]}
+  const colorOf=(s,i)=>s.other?"var(--no)":COLORS[i];
   const total=stats.reduce((t,s)=>t+s.y.length,0);
   const R=81,C=2*Math.PI*R;
   const svg=document.createElementNS(SVGNS,"svg");svg.setAttribute("viewBox","0 0 220 220");
@@ -309,7 +342,7 @@ function renderDonut(stats,n){
     const len=total?s.y.length/total*C:0;
     if(len>0){const c=document.createElementNS(SVGNS,"circle");
       const gap=live>1?2:0;
-      for(const [k,v] of [["cx",110],["cy",110],["r",R],["class","seg"],["stroke",COLORS[i]],
+      for(const [k,v] of [["cx",110],["cy",110],["r",R],["class","seg"],["stroke",colorOf(s,i)],
         ["stroke-dasharray",Math.max(len-gap,0.5)+" "+C],["stroke-dashoffset",-off]])c.setAttribute(k,v);
       const t=document.createElementNS(SVGNS,"title");t.textContent=label(s.w)+": "+pl(s.y.length,"voto","votos");c.append(t);
       c.addEventListener("mouseenter",()=>focus(i));c.addEventListener("mouseleave",()=>focus(null));
@@ -319,7 +352,7 @@ function renderDonut(stats,n){
         const lb=el("span",{class:"pl",style:"left:"+((110+R*Math.sin(a))/220*100)+"%;top:"+((110-R*Math.cos(a))/220*100)+"%"},pct(s)+"%");
         labels[i]=lb}
       off+=len}
-    const li=el("li",null,el("span",{class:"sw",style:"background:"+COLORS[i]}),el("span",{class:"t"},label(s.w)),
+    const li=el("li",null,el("span",{class:"sw",style:"background:"+colorOf(s,i)}),el("span",{class:"t"},label(s.w)),
       el("span",{class:"v"},String(s.y.length),el("small",null," · "+(total?Math.round(s.y.length/total*100):0)+"%")));
     li.addEventListener("mouseenter",()=>focus(i));li.addEventListener("mouseleave",()=>focus(null));
     legend.append(li);items[i]=li});
@@ -331,17 +364,17 @@ function renderResults(){
   const n=voters.length;
   const stats=WEEKENDS.map(w=>({w,y:voters.filter(v=>v.choices[w.key]==="yes").map(v=>v.name)}));
   renderWinner(stats,n);
-  $("#count").textContent=n===0?"Aún nadie vota. ¡Sé la primera persona!":(n===1?"1 persona ha votado.":n+" personas han votado.")+" Cada persona puede marcar varias fechas.";
+  $("#count").textContent=n===0?"Aún nadie vota. ¡Sé la primera persona!":(n===1?"1 persona ha votado.":n+" personas han votado.")+" Cada persona tiene un voto.";
   const res=$("#res");res.innerHTML="";if(!n){return}
   res.append(renderDonut(stats,n));
-  res.append(el("div",{class:"month"},"Detalle por fecha"));
-  stats.forEach((s,i)=>{
-    const bar=el("div",{class:"bar"},el("i",{style:"background:"+COLORS[i]+";width:"+(s.y.length/n*100)+"%"}));
-    const who=el("div",{class:"who"},s.y.length?s.y.join(", "):"Nadie todavía");
-    res.append(el("div",{class:"row"},el("div",{class:"top"},el("span",null,el("span",{class:"dot",style:"background:"+COLORS[i]}),label(s.w)),
-      el("span",{class:"n"},s.y.length+" de "+n)),bar,who))});
-  res.append(el("div",{class:"month"},"Quiénes votaron"));
-  const ppl=el("div",{class:"people"});for(const v of voters)ppl.append(el("span",{class:"person"},v.name));res.append(ppl);
+  res.append(el("div",{class:"month"},"Votos por fecha"));
+  const voted=stats.filter(s=>s.y.length).sort((a,b)=>b.y.length-a.y.length);
+  for(const s of voted){
+    const bar=el("div",{class:"bar"},el("i",{style:"background:var(--yes);width:"+(s.y.length/n*100)+"%"}));
+    res.append(el("div",{class:"row"},el("div",{class:"top"},el("span",null,label(s.w)),
+      el("span",{class:"n"},pl(s.y.length,"voto","votos"))),bar,el("div",{class:"who"},s.y.join(", "))))}
+  const empty=stats.length-voted.length;
+  if(empty)res.append(el("div",{class:"none"},empty===1?"1 fecha sin votos todavía.":empty+" fechas sin votos todavía."));
   const withNotes=voters.filter(v=>v.comment);
   if(withNotes.length){const box=el("div",{class:"notes"},el("div",{class:"month"},"Comentarios"));
     for(const v of withNotes)box.append(el("div",{class:"note"},el("b",null,v.name),v.comment));res.append(box)}
@@ -353,7 +386,7 @@ function loadMine(){
   const key=s=>s.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/\\s+/g," ").trim();
   const mine=voters.find(v=>key(v.name)===key(nm));
   if(mine){choices={...mine.choices};$("#comment").value=mine.comment||"";
-    $("#msg").className="msg ok";$("#msg").textContent="Ya votaste. Puedes cambiar tu respuesta cuando quieras."}
+    $("#msg").className="msg ok";$("#msg").textContent="Ya votaste. Puedes cambiar tu voto cuando quieras."}
 }
 
 async function load(){
@@ -363,12 +396,13 @@ async function load(){
   renderForm();renderResults();
 }
 
-document.querySelectorAll("[data-all]").forEach(b=>b.onclick=()=>{for(const w of WEEKENDS)choices[w.key]=b.dataset.all;renderForm()});
 
 $("#send").onclick=async()=>{
   const msg=$("#msg"),btn=$("#send");const name=$("#name").value.trim();
   if(name.length<2){msg.className="msg err";msg.textContent="Escribe tu nombre primero.";$("#name").focus();return}
-  const payload={name,comment:$("#comment").value,choices:Object.fromEntries(WEEKENDS.map(w=>[w.key,choices[w.key]||"no"]))};
+  const pick=Object.keys(choices).find(k=>choices[k]==="yes"&&WEEKENDS.some(w=>w.key===k));
+  if(!pick){msg.className="msg err";msg.textContent="Elige un fin de semana.";return}
+  const payload={name,comment:$("#comment").value,choices:{[pick]:"yes"}};
   btn.disabled=true;msg.className="msg";msg.textContent="Guardando…";
   try{const r=await fetch("/api/vote",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});
     const d=await r.json();if(!r.ok)throw new Error(d.error||"Error");
